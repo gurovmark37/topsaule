@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>TOP SAULE — авиадоставка из Китая в Казахстан за 5–7 дней</title>
-  <meta name="description" content="TOP SAULE Express Air Cargo — авиадоставка коммерческих грузов из Китая в Казахстан. Срок 5–7 дней, тариф от $3,5/кг. Расчёт стоимости в WhatsApp и Direct.">
+  <title>TOP SAULE — авиадоставка грузов из Китая в Алматы и Москву</title>
+  <meta name="description" content="TOP SAULE Express Air Cargo — авиадоставка коммерческих грузов из Китая: в Алматы за 4–6 дней, в Москву за 10–18 дней. Тариф от $3,5/кг. Расчёт стоимости в WhatsApp и Direct.">
   <meta name="theme-color" content="#0a0c13">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="TOP SAULE — авиадоставка из Китая в Казахстан">
-  <meta property="og:description" content="Коммерческие грузы самолётом за 5–7 дней. Тариф от $3,5/кг.">
+  <meta property="og:title" content="TOP SAULE — авиадоставка из Китая в Алматы и Москву">
+  <meta property="og:description" content="Коммерческие грузы самолётом: Алматы 4–6 дней, Москва 10–18 дней. Тариф от $3,5/кг.">
   <meta property="og:image" content="img/hero-1600.webp">
   <meta property="og:locale" content="ru_RU">
 
@@ -19,14 +19,21 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="img/hero.webp" imagesrcset="img/hero-1600.webp 1600w, img/hero.webp 2560w" imagesizes="100vw" media="(min-width: 701px)">
   <link rel="stylesheet" href="css/style.css">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    (function (d) {
+      d.classList.add('js');
+      // the entrance plays once per visit, not on every reload
+      try { if (!sessionStorage.getItem('ts-intro')) { d.classList.add('intro'); sessionStorage.setItem('ts-intro', '1'); } }
+      catch (e) { d.classList.add('intro'); }
+    })(document.documentElement);
+  </script>
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "TOP SAULE Express Air Cargo",
-    "description": "Авиадоставка коммерческих грузов из Китая в Казахстан за 5–7 дней",
+    "description": "Авиадоставка коммерческих грузов из Китая в Алматы (4–6 дней) и Москву (10–18 дней)",
     "telephone": "+77051051099",
     "sameAs": ["https://www.instagram.com/topsaule/"]
   }
@@ -80,9 +87,9 @@
       </picture>
 
       <div class="container hero__content">
-        <p class="code hero__code" data-enter><span class="code__route">CN → KZ</span><span class="code__sep">·</span><span data-i18n="hero.code">авиа, 5–7 дней</span></p>
-        <h1 class="hero__title" data-enter style="--d:60ms" data-i18n="hero.title">Авиадоставка из Китая в&nbsp;Казахстан</h1>
-        <p class="hero__sub" data-enter style="--d:120ms" data-i18n="hero.sub">Принимаем коммерческие грузы и доставляем их самолётом за 5–7 дней. Тариф — от $3,5 за килограмм.</p>
+        <p class="code hero__code" data-enter><span class="code__route">CN → ALA · MOW</span><span class="code__sep">·</span><span data-i18n="hero.code">авиа, от $3,5/кг</span></p>
+        <h1 class="hero__title" data-enter style="--d:60ms" data-i18n="hero.title">Авиадоставка из Китая в&nbsp;Алматы и&nbsp;Москву</h1>
+        <p class="hero__sub" data-enter style="--d:120ms" data-i18n="hero.sub">Принимаем коммерческие грузы и доставляем их самолётом: в Алматы за 4–6 дней, в Москву за 10–18 дней. Тариф — от $3,5 за килограмм.</p>
         <div class="hero__cta" data-enter style="--d:180ms">
           <a class="btn btn--primary" href="#calc">
             <span data-i18n="hero.cta1">Рассчитать стоимость</span>
@@ -96,47 +103,60 @@
       </div>
 
       <div class="board" data-enter style="--d:240ms">
-        <dl class="container board__row">
-          <div class="board__cell"><dt data-i18n="board.route">Маршрут</dt><dd class="mono">CN → KZ</dd></div>
-          <div class="board__cell"><dt data-i18n="board.time">Срок</dt><dd class="mono" data-i18n="board.timeV">5–7 дней</dd></div>
-          <div class="board__cell"><dt data-i18n="board.rate">Тариф</dt><dd class="mono" data-i18n="board.rateV">от $3,5/кг</dd></div>
-          <div class="board__cell"><dt data-i18n="board.cargo">Груз</dt><dd class="mono" data-i18n="board.cargoV">коммерческий</dd></div>
-        </dl>
+        <div class="container">
+          <table class="board__table">
+            <thead>
+              <tr><th data-i18n="board.route">Направление</th><th data-i18n="board.time">Срок</th><th data-i18n="board.rate">Тариф</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="board__code">CN → ALA</span><span class="board__city" data-i18n="city.ala">Алматы</span></td>
+                <td class="mono" data-i18n="days.ala">4–6 дней</td>
+                <td class="mono" data-i18n="board.rateV">от $3,5/кг</td>
+              </tr>
+              <tr>
+                <td><span class="board__code">CN → MOW</span><span class="board__city" data-i18n="city.mow">Москва</span></td>
+                <td class="mono" data-i18n="days.mow">10–18 дней</td>
+                <td class="mono" data-i18n="board.rateV">от $3,5/кг</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
     <!-- Advantages -->
     <section class="section" id="advantages">
       <div class="container split">
-        <div class="split__head" data-reveal>
+        <div class="split__head">
           <p class="eyebrow" data-i18n="adv.eyebrow">Почему TOP SAULE</p>
           <h2 class="h2" data-i18n="adv.title">Быстро, надёжно, выгодно</h2>
-          <p class="lead" data-i18n="adv.sub">Авиадоставка коммерческих грузов из Китая в Казахстан — с понятной ценой и связью в мессенджере.</p>
+          <p class="lead" data-i18n="adv.sub">Авиадоставка коммерческих грузов из Китая в Алматы и Москву — с понятной ценой и связью в мессенджере.</p>
         </div>
 
         <ul class="features">
-          <li class="feature" data-reveal>
+          <li class="feature">
             <svg class="feature__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-package"/></svg>
             <div>
               <h3 data-i18n="adv.c1t">Приём коммерческих грузов</h3>
               <p data-i18n="adv.c1p">Работаем с бизнесом: партии товаров для магазинов, селлеров и оптовых покупателей.</p>
             </div>
           </li>
-          <li class="feature" data-reveal style="--d:40ms">
+          <li class="feature">
             <svg class="feature__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
             <div>
-              <h3 data-i18n="adv.c2t">Срок доставки 5–7 дней</h3>
+              <h3 data-i18n="adv.c2t">4–6 дней до Алматы, 10–18 до Москвы</h3>
               <p data-i18n="adv.c2p">Авиаперевозка вместо долгих недель в пути: товар быстрее попадает на полки и к покупателям.</p>
             </div>
           </li>
-          <li class="feature" data-reveal style="--d:80ms">
+          <li class="feature">
             <svg class="feature__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-weight"/></svg>
             <div>
-              <h3 data-i18n="adv.c3t">Тариф от $3,5/кг</h3>
+              <h3 data-i18n="adv.c3t">Тариф от $3,5/кг на оба направления</h3>
               <p data-i18n="adv.c3p">Стоимость считаем по весу и объёму груза и называем её заранее.</p>
             </div>
           </li>
-          <li class="feature" data-reveal style="--d:120ms">
+          <li class="feature">
             <svg class="feature__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg>
             <div>
               <h3 data-i18n="adv.c4t">Связь в WhatsApp и Direct</h3>
@@ -147,7 +167,7 @@
       </div>
 
       <div class="container">
-        <p class="audience" data-reveal>
+        <p class="audience">
           <span class="audience__label" data-i18n="aud.title">Кому подходит</span>
           <span data-i18n="aud.list">селлерам маркетплейсов, магазинам и бутикам, оптовым покупателям, производствам</span>
         </p>
@@ -157,48 +177,66 @@
     <!-- Process -->
     <section class="section section--alt" id="process">
       <div class="container split split--process">
-        <div class="split__head split__head--sticky" data-reveal>
+        <div class="split__head split__head--sticky">
           <p class="eyebrow" data-i18n="proc.eyebrow">Маршрут груза</p>
           <h2 class="h2" data-i18n="proc.title">Как мы работаем</h2>
-          <p class="lead" data-i18n="proc.sub">От заявки до получения — пять шагов. Груз в пути 5–7 дней.</p>
+          <p class="lead" data-i18n="proc.sub">От заявки до получения — пять шагов. В Алматы груз идёт 4–6 дней, в Москву — 10–18 дней.</p>
           <a class="btn btn--quiet" data-wa href="https://wa.me/77051051099" target="_blank" rel="noopener">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
             <span data-i18n="proc.cta">Оставить заявку</span>
           </a>
+
+          <figure class="map">
+            <svg class="map__svg" viewBox="0 0 400 260" role="img" aria-label="Схема направлений: из Китая в Алматы за 4–6 дней и в Москву за 10–18 дней" data-i18n-aria="map.aria">
+              <path class="map__arc" d="M360 196 Q 296 128 210 136"/>
+              <path class="map__arc" d="M360 196 Q 232 16 48 52"/>
+              <circle class="map__dot" cx="48" cy="52" r="5"/>
+              <circle class="map__dot" cx="210" cy="136" r="5"/>
+              <circle class="map__dot map__dot--origin" cx="360" cy="196" r="5"/>
+              <text class="map__code" x="40" y="88">MOW</text>
+              <text class="map__city" x="40" y="108" data-i18n="city.mow">Москва</text>
+              <text class="map__days" x="40" y="126" data-i18n="days.mow">10–18 дней</text>
+              <text class="map__code" x="198" y="172">ALA</text>
+              <text class="map__city" x="198" y="192" data-i18n="city.ala">Алматы</text>
+              <text class="map__days" x="198" y="210" data-i18n="days.ala">4–6 дней</text>
+              <text class="map__code map__code--origin" x="372" y="232" text-anchor="end">CN</text>
+              <text class="map__city" x="372" y="252" text-anchor="end" data-i18n="city.cn">Китай</text>
+            </svg>
+          </figure>
         </div>
 
         <div class="route" id="route">
           <span class="route__track" aria-hidden="true"><span class="route__fill" id="routeFill"></span></span>
           <ol class="steps">
-            <li class="step" data-reveal>
+            <li class="step">
               <span class="step__dot" aria-hidden="true"></span>
               <p class="code step__code">WhatsApp · Direct</p>
               <h3 data-i18n="proc.s1t">Заявка</h3>
               <p data-i18n="proc.s1p">Пишете нам в WhatsApp или Direct: что за груз, сколько весит, какой объём.</p>
             </li>
-            <li class="step" data-reveal>
+            <li class="step">
               <span class="step__dot" aria-hidden="true"></span>
               <p class="code step__code" data-i18n="proc.s2c">вес × объём</p>
               <h3 data-i18n="proc.s2t">Расчёт</h3>
               <p data-i18n="proc.s2p">Считаем стоимость с учётом веса и объёма и согласовываем детали.</p>
             </li>
-            <li class="step" data-reveal>
+            <li class="step">
               <span class="step__dot" aria-hidden="true"></span>
               <p class="code step__code"><span class="code__route">CN</span></p>
               <h3 data-i18n="proc.s3t">Приём в Китае</h3>
               <p data-i18n="proc.s3p">Принимаем ваш груз в Китае и готовим его к отправке.</p>
             </li>
-            <li class="step" data-reveal>
+            <li class="step">
               <span class="step__dot" aria-hidden="true"></span>
-              <p class="code step__code"><span class="code__route">CN → KZ</span></p>
+              <p class="code step__code"><span class="code__route">CN → ALA · MOW</span></p>
               <h3 data-i18n="proc.s4t">Авиаперелёт</h3>
-              <p data-i18n="proc.s4p">Груз летит самолётом — это самый быстрый способ доставки.</p>
+              <p data-i18n="proc.s4p">Груз летит самолётом: в Алматы 4–6 дней, в Москву 10–18 дней.</p>
             </li>
-            <li class="step" data-reveal>
+            <li class="step">
               <span class="step__dot" aria-hidden="true"></span>
-              <p class="code step__code"><span class="code__route">KZ</span><span class="code__sep">·</span><span data-i18n="board.timeV">5–7 дней</span></p>
-              <h3 data-i18n="proc.s5t">Получение в Казахстане</h3>
-              <p data-i18n="proc.s5p">Груз прибывает в Казахстан, и вы его получаете.</p>
+              <p class="code step__code"><span class="code__route">ALA · MOW</span></p>
+              <h3 data-i18n="proc.s5t">Получение в Алматы или Москве</h3>
+              <p data-i18n="proc.s5p">Груз прибывает в город назначения, и вы его получаете.</p>
             </li>
           </ol>
         </div>
@@ -208,14 +246,28 @@
     <!-- Calculator -->
     <section class="section" id="calc">
       <div class="container">
-        <div class="section__head" data-reveal>
+        <div class="section__head">
           <p class="eyebrow" data-i18n="calc.eyebrow">Онлайн-расчёт</p>
           <h2 class="h2" data-i18n="calc.title">Калькулятор доставки</h2>
           <p class="lead" data-i18n="calc.sub">Введите вес и габариты — покажем примерную стоимость. Точную цену подтвердит менеджер.</p>
         </div>
 
         <div class="calc">
-          <form class="calc__form" id="calcForm" novalidate data-reveal>
+          <form class="calc__form" id="calcForm" novalidate>
+            <fieldset class="routes">
+              <legend data-i18n="calc.route">Направление</legend>
+              <div class="seg">
+                <label class="seg__opt">
+                  <input type="radio" name="route" value="ala" checked>
+                  <span><b data-i18n="city.ala">Алматы</b><small class="mono" data-i18n="days.ala">4–6 дней</small></span>
+                </label>
+                <label class="seg__opt">
+                  <input type="radio" name="route" value="mow">
+                  <span><b data-i18n="city.mow">Москва</b><small class="mono" data-i18n="days.mow">10–18 дней</small></span>
+                </label>
+              </div>
+            </fieldset>
+
             <div class="field">
               <label for="cWeight" data-i18n="calc.weight">Вес одного места, кг</label>
               <input id="cWeight" name="weight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="25">
@@ -259,7 +311,7 @@
             <p class="calc__hint" data-i18n="calc.hint">К оплате берётся больший из двух весов: фактический или объёмный (Д × Ш × В / 6000). Его умножаем на тариф от $3,5/кг.</p>
           </form>
 
-          <div class="calc__side" data-reveal style="--d:60ms">
+          <div class="calc__side">
             <div class="tag" id="tag" aria-live="polite">
               <span class="tag__hole" aria-hidden="true"></span>
               <div class="tag__top">
@@ -267,9 +319,9 @@
                 <span class="tag__kind">AIR CARGO</span>
               </div>
               <div class="tag__route">
-                <div><small data-i18n="tag.from">Откуда</small><b>CN</b></div>
+                <div><small data-i18n="tag.from">Откуда</small><b>CN</b><span class="tag__city" data-i18n="city.cn">Китай</span></div>
                 <svg class="tag__plane" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plane"/></svg>
-                <div class="t-end"><small data-i18n="tag.to">Куда</small><b>KZ</b></div>
+                <div class="t-end"><small data-i18n="tag.to">Куда</small><b id="rTo">ALA</b><span class="tag__city" id="rToCity">Алматы</span></div>
               </div>
               <dl class="tag__grid">
                 <div><dt data-i18n="tag.qty">Мест</dt><dd id="rQty">1</dd></div>
@@ -290,7 +342,7 @@
               <p class="tag__basis" id="rBasis">Введите вес и габариты груза</p>
               <div class="tag__foot" aria-hidden="true">
                 <span class="tag__barcode"></span>
-                <span class="tag__days" data-i18n="board.timeV">5–7 дней</span>
+                <span class="tag__days" id="rDays">4–6 дней</span>
               </div>
             </div>
 
@@ -307,20 +359,24 @@
     <!-- FAQ -->
     <section class="section section--alt" id="faq">
       <div class="container split">
-        <div class="split__head" data-reveal>
+        <div class="split__head">
           <p class="eyebrow" data-i18n="faq.eyebrow">Вопросы</p>
           <h2 class="h2" data-i18n="faq.title">Частые вопросы</h2>
           <p class="lead" data-i18n="faq.sub">Не нашли ответ? Напишите нам — ответим и посчитаем стоимость.</p>
         </div>
 
-        <div class="faq" data-reveal>
+        <div class="faq">
           <details class="qa">
             <summary><span data-i18n="faq.q1">Сколько стоит доставка?</span><svg class="qa__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></summary>
             <p data-i18n="faq.a1">Тариф — от $3,5 за килограмм. Итоговая стоимость зависит от веса и объёма груза: напишите нам, и мы сделаем точный расчёт.</p>
           </details>
           <details class="qa">
             <summary><span data-i18n="faq.q2">Сколько времени идёт груз?</span><svg class="qa__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-            <p data-i18n="faq.a2">Срок авиадоставки из Китая в Казахстан — 5–7 дней.</p>
+            <p data-i18n="faq.a2">В Алматы — 4–6 дней, в Москву — 10–18 дней. Это сроки авиадоставки из Китая.</p>
+          </details>
+          <details class="qa">
+            <summary><span data-i18n="faq.qR">Куда вы доставляете?</span><svg class="qa__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p data-i18n="faq.aR">Из Китая в Алматы (Казахстан) и в Москву (Россия). Тариф на оба направления — от $3,5 за килограмм.</p>
           </details>
           <details class="qa">
             <summary><span data-i18n="faq.q3">Что такое объёмный вес?</span><svg class="qa__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></summary>
@@ -341,13 +397,13 @@
     <!-- Contacts -->
     <section class="section" id="contacts">
       <div class="container split">
-        <div class="split__head" data-reveal>
+        <div class="split__head">
           <p class="eyebrow" data-i18n="cta.eyebrow">Контакты</p>
           <h2 class="h2" data-i18n="cta.title">Готовы отправить груз?</h2>
           <p class="lead" data-i18n="cta.sub">Расчёт стоимости и консультация — в WhatsApp и Direct.</p>
         </div>
 
-        <ul class="contacts" data-reveal>
+        <ul class="contacts">
           <li>
             <a class="contact" data-wa href="https://wa.me/77051051099" target="_blank" rel="noopener">
               <svg class="contact__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
