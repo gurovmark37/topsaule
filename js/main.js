@@ -19,6 +19,7 @@ const I18N = {
   ru: {
     'meta.title': 'TOP SAULE — авиадоставка грузов из Китая в Алматы и Москву',
     'meta.desc': 'TOP SAULE Express Air Cargo — авиадоставка коммерческих грузов из Китая: в Алматы за 4–6 дней, в Москву за 10–18 дней. Тариф от $3,5/кг. Расчёт стоимости в WhatsApp и Direct.',
+    'nav.routes': 'Направления',
     'nav.adv': 'Преимущества',
     'nav.process': 'Как работаем',
     'nav.calc': 'Калькулятор',
@@ -41,7 +42,17 @@ const I18N = {
     'city.mow': 'Москва',
     'days.ala': '4–6 дней',
     'days.mow': '10–18 дней',
-    'map.aria': 'Схема направлений: из Китая в Алматы за 4–6 дней и в Москву за 10–18 дней',
+    'board.cargo': 'Груз',
+    'board.cargoV': 'коммерческий',
+
+    'routes.eyebrow': 'Направления',
+    'routes.title': 'Два направления из Китая',
+    'routes.sub': 'Тариф один, сроки разные. Груз принимаем в Китае и отправляем самолётом.',
+    'route.label': 'Авиарейс',
+    'route.alaCity': 'Алматы, Казахстан',
+    'route.mowCity': 'Москва, Россия',
+    'route.pickAla': 'Рассчитать до Алматы',
+    'route.pickMow': 'Рассчитать до Москвы',
 
     'adv.eyebrow': 'Почему TOP SAULE',
     'adv.title': 'Быстро, надёжно, выгодно',
@@ -78,10 +89,10 @@ const I18N = {
     'calc.sub': 'Введите вес и габариты — покажем примерную стоимость. Точную цену подтвердит менеджер.',
     'calc.route': 'Направление',
     'calc.weight': 'Вес одного места, кг',
-    'calc.dims': 'Габариты одного места, см',
-    'calc.l': 'Длина',
-    'calc.w': 'Ширина',
-    'calc.h': 'Высота',
+    'calc.sheet': 'Заявка на расчёт',
+    'calc.l': 'Длина, см',
+    'calc.w': 'Ширина, см',
+    'calc.h': 'Высота, см',
     'calc.qty': 'Количество мест',
     'calc.desc': 'Что за груз, необязательно',
     'calc.descPh': 'Одежда, аксессуары',
@@ -143,6 +154,7 @@ const I18N = {
   kz: {
     'meta.title': 'TOP SAULE — Қытайдан Алматы мен Мәскеуге авиажеткізу',
     'meta.desc': 'TOP SAULE Express Air Cargo — коммерциялық жүктерді Қытайдан әуе жолымен жеткізу: Алматыға 4–6 күнде, Мәскеуге 10–18 күнде. Тариф $3,5/кг-нан. Құнын WhatsApp пен Direct-те есептейміз.',
+    'nav.routes': 'Бағыттар',
     'nav.adv': 'Артықшылықтар',
     'nav.process': 'Жұмыс тәртібі',
     'nav.calc': 'Калькулятор',
@@ -165,7 +177,17 @@ const I18N = {
     'city.mow': 'Мәскеу',
     'days.ala': '4–6 күн',
     'days.mow': '10–18 күн',
-    'map.aria': 'Бағыттар сызбасы: Қытайдан Алматыға 4–6 күнде және Мәскеуге 10–18 күнде',
+    'board.cargo': 'Жүк',
+    'board.cargoV': 'коммерциялық',
+
+    'routes.eyebrow': 'Бағыттар',
+    'routes.title': 'Қытайдан екі бағыт',
+    'routes.sub': 'Тариф бірдей, мерзімі әртүрлі. Жүкті Қытайда қабылдап, ұшақпен жібереміз.',
+    'route.label': 'Әуе рейсі',
+    'route.alaCity': 'Алматы, Қазақстан',
+    'route.mowCity': 'Мәскеу, Ресей',
+    'route.pickAla': 'Алматыға дейін есептеу',
+    'route.pickMow': 'Мәскеуге дейін есептеу',
 
     'adv.eyebrow': 'Неге TOP SAULE',
     'adv.title': 'Жылдам, сенімді, тиімді',
@@ -202,10 +224,10 @@ const I18N = {
     'calc.sub': 'Салмағы мен өлшемдерін енгізіңіз — шамамен құнын көрсетеміз. Нақты бағаны менеджер растайды.',
     'calc.route': 'Бағыт',
     'calc.weight': 'Бір орынның салмағы, кг',
-    'calc.dims': 'Бір орынның өлшемдері, см',
-    'calc.l': 'Ұзындығы',
-    'calc.w': 'Ені',
-    'calc.h': 'Биіктігі',
+    'calc.sheet': 'Есептеуге өтінім',
+    'calc.l': 'Ұзындығы, см',
+    'calc.w': 'Ені, см',
+    'calc.h': 'Биіктігі, см',
     'calc.qty': 'Орын саны',
     'calc.desc': 'Қандай жүк, міндетті емес',
     'calc.descPh': 'Киім, аксессуарлар',
@@ -391,6 +413,10 @@ function initCalc() {
   const form = $('#calcForm');
   form.addEventListener('input', () => calcUpdate(true));
   form.addEventListener('submit', (e) => e.preventDefault());
+  $$('[data-pick]').forEach((a) => a.addEventListener('click', () => {
+    const radio = form.querySelector(`input[name="route"][value="${a.dataset.pick}"]`);
+    if (radio && !radio.checked) { radio.checked = true; calcUpdate(true); }
+  }));
   $$('.stepper__btn').forEach((b) => b.addEventListener('click', () => {
     calc.q.value = Math.max(1, (parseInt(calc.q.value, 10) || 1) + Number(b.dataset.step));
     calcUpdate(true);
@@ -444,26 +470,6 @@ function initEntrance() {
 }
 
 /* ---------------------------------------------------------
-   Process: the route fills as the steps come into view
-   --------------------------------------------------------- */
-function initRoute() {
-  const route = $('#route');
-  const steps = $$('.step', route);
-  let ticking = false;
-  const update = () => {
-    const mark = innerHeight * 0.6;
-    const r = route.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (mark - r.top) / r.height));
-    route.style.setProperty('--p', p.toFixed(3));
-    steps.forEach((s) => s.classList.toggle('is-active', s.getBoundingClientRect().top < mark));
-    ticking = false;
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener('resize', update);
-  update();
-}
-
-/* ---------------------------------------------------------
    Boot
    --------------------------------------------------------- */
 (function boot() {
@@ -475,6 +481,5 @@ function initRoute() {
   initCalc();
   setLang(saved || (navLang.startsWith('kk') ? 'kz' : CONFIG.defaultLang));
   initHeader();
-  initRoute();
   initEntrance();
 })();
