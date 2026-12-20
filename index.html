@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TOP SAULE — авиадоставка грузов из Китая в Алматы и Москву</title>
   <meta name="description" content="TOP SAULE Express Air Cargo — авиадоставка коммерческих грузов из Китая: в Алматы за 4–6 дней, в Москву за 10–18 дней. Тариф от $3,5/кг. Расчёт стоимости в WhatsApp и Direct.">
-  <meta name="theme-color" content="#f2f0eb">
+  <meta name="theme-color" content="#0a0c13">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
   <meta property="og:type" content="website">
@@ -16,8 +16,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="img/hero-1600.webp" media="(min-width: 701px)">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="img/hero.webp" imagesrcset="img/hero-1600.webp 1600w, img/hero.webp 2560w" imagesizes="100vw" media="(min-width: 701px)">
   <link rel="stylesheet" href="css/style.css">
   <script>
     (function (d) {
@@ -52,7 +52,7 @@
       </a>
 
       <nav class="nav" id="nav" aria-label="Меню">
-        <a href="#routes" data-i18n="nav.routes">Направления</a>
+        <a href="#advantages" data-i18n="nav.adv">Преимущества</a>
         <a href="#process" data-i18n="nav.process">Как работаем</a>
         <a href="#calc" data-i18n="nav.calc">Калькулятор</a>
         <a href="#faq" data-i18n="nav.faq">Вопросы</a>
@@ -64,7 +64,7 @@
           <button type="button" class="lang__btn is-active" data-lang="ru" aria-pressed="true">RU</button>
           <button type="button" class="lang__btn" data-lang="kz" aria-pressed="false">KZ</button>
         </div>
-        <a class="btn btn--primary btn--sm hdr__wa" data-wa href="https://wa.me/77051051099" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <a class="btn btn--quiet btn--sm hdr__wa" data-wa href="https://wa.me/77051051099" target="_blank" rel="noopener">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
           <span>WhatsApp</span>
         </a>
@@ -78,148 +78,95 @@
   <main>
     <!-- Hero -->
     <section class="hero" id="top">
-      <div class="container">
-        <div class="hero__top">
-          <div>
-            <p class="code" data-enter><span class="code__route">CN → ALA · MOW</span><span class="code__sep">·</span><span data-i18n="hero.code">авиа, от $3,5/кг</span></p>
-            <h1 class="hero__title" data-enter style="--d:60ms" data-i18n="hero.title">Авиадоставка из Китая в&nbsp;Алматы и&nbsp;Москву</h1>
-          </div>
-          <div class="hero__aside" data-enter style="--d:120ms">
-            <p class="hero__sub" data-i18n="hero.sub">Принимаем коммерческие грузы и доставляем их самолётом: в Алматы за 4–6 дней, в Москву за 10–18 дней. Тариф — от $3,5 за килограмм.</p>
-            <div class="hero__cta">
-              <a class="btn btn--primary" href="#calc">
-                <span data-i18n="hero.cta1">Рассчитать стоимость</span>
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-              </a>
-              <a class="btn btn--quiet" data-wa href="https://wa.me/77051051099" target="_blank" rel="noopener">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
-                <span data-i18n="hero.cta2">Написать в WhatsApp</span>
-              </a>
-            </div>
-          </div>
-        </div>
+      <picture class="hero__bg">
+        <source media="(max-width: 700px)" srcset="img/hero-m.webp" width="1200" height="723">
+        <img src="img/hero.webp" srcset="img/hero-1600.webp 1600w, img/hero.webp 2560w" sizes="100vw"
+             width="2560" height="1440" fetchpriority="high"
+             alt="Грузовой самолёт с открытым люком загружают паллетами на перроне аэропорта в сумерках"
+             data-i18n-alt="hero.alt">
+      </picture>
 
-        <div class="hero__stage" data-enter style="--d:200ms">
-          <picture class="hero__photo">
-            <source media="(max-width: 700px)" srcset="img/hero-m.webp" width="1200" height="723">
-            <img src="img/hero-1600.webp" srcset="img/hero-1600.webp 1600w, img/hero.webp 2560w" sizes="(max-width: 1288px) 100vw, 1240px"
-                 width="2560" height="1440" fetchpriority="high"
-                 alt="Грузовой самолёт с открытым люком загружают паллетами на перроне аэропорта в сумерках"
-                 data-i18n-alt="hero.alt">
-          </picture>
-
-          <div class="board">
-            <table class="board__table">
-              <thead>
-                <tr><th data-i18n="board.route">Направление</th><th data-i18n="board.time">Срок</th><th data-i18n="board.rate">Тариф</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="board__code">CN → ALA</span><span data-i18n="city.ala">Алматы</span></td>
-                  <td class="mono" data-i18n="days.ala">4–6 дней</td>
-                  <td class="mono" data-i18n="board.rateV">от $3,5/кг</td>
-                </tr>
-                <tr>
-                  <td><span class="board__code">CN → MOW</span><span data-i18n="city.mow">Москва</span></td>
-                  <td class="mono" data-i18n="days.mow">10–18 дней</td>
-                  <td class="mono" data-i18n="board.rateV">от $3,5/кг</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+      <div class="container hero__content">
+        <p class="code hero__code" data-enter><span class="code__route">CN → ALA · MOW</span><span class="code__sep">·</span><span data-i18n="hero.code">авиа, от $3,5/кг</span></p>
+        <h1 class="hero__title" data-enter style="--d:60ms" data-i18n="hero.title">Авиадоставка из Китая в&nbsp;Алматы и&nbsp;Москву</h1>
+        <p class="hero__sub" data-enter style="--d:120ms" data-i18n="hero.sub">Принимаем коммерческие грузы и доставляем их самолётом: в Алматы за 4–6 дней, в Москву за 10–18 дней. Тариф — от $3,5 за килограмм.</p>
+        <div class="hero__cta" data-enter style="--d:180ms">
+          <a class="btn btn--primary" href="#calc">
+            <span data-i18n="hero.cta1">Рассчитать стоимость</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="btn btn--quiet" data-wa href="https://wa.me/77051051099" target="_blank" rel="noopener">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+            <span data-i18n="hero.cta2">Написать в WhatsApp</span>
+          </a>
         </div>
       </div>
-    </section>
 
-    <!-- Routes -->
-    <section class="section" id="routes">
-      <div class="container">
-        <div class="section__head">
-          <p class="eyebrow" data-i18n="routes.eyebrow">Направления</p>
-          <h2 class="h2" data-i18n="routes.title">Два направления из Китая</h2>
-          <p class="lead" data-i18n="routes.sub">Тариф один, сроки разные. Груз принимаем в Китае и отправляем самолётом.</p>
-        </div>
-
-        <div class="tickets">
-          <article class="ticket">
-            <div class="ticket__top">
-              <span><span class="num">01</span><span data-i18n="route.label">Авиарейс</span></span>
-              <span class="mono">CN–ALA</span>
-            </div>
-            <div class="ticket__route">
-              <div><b>CN</b><span data-i18n="city.cn">Китай</span></div>
-              <span class="ticket__line" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-plane"/></svg></span>
-              <div class="t-end"><b>ALA</b><span data-i18n="route.alaCity">Алматы, Казахстан</span></div>
-            </div>
-            <div class="ticket__tear" aria-hidden="true"></div>
-            <dl class="ticket__facts">
-              <div><dt data-i18n="board.time">Срок</dt><dd data-i18n="days.ala">4–6 дней</dd></div>
-              <div><dt data-i18n="board.rate">Тариф</dt><dd data-i18n="board.rateV">от $3,5/кг</dd></div>
-              <div><dt data-i18n="board.cargo">Груз</dt><dd data-i18n="board.cargoV">коммерческий</dd></div>
-            </dl>
-            <a class="btn btn--quiet btn--block" href="#calc" data-pick="ala">
-              <span data-i18n="route.pickAla">Рассчитать до Алматы</span>
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a>
-          </article>
-
-          <article class="ticket">
-            <div class="ticket__top">
-              <span><span class="num">02</span><span data-i18n="route.label">Авиарейс</span></span>
-              <span class="mono">CN–MOW</span>
-            </div>
-            <div class="ticket__route">
-              <div><b>CN</b><span data-i18n="city.cn">Китай</span></div>
-              <span class="ticket__line" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-plane"/></svg></span>
-              <div class="t-end"><b>MOW</b><span data-i18n="route.mowCity">Москва, Россия</span></div>
-            </div>
-            <div class="ticket__tear" aria-hidden="true"></div>
-            <dl class="ticket__facts">
-              <div><dt data-i18n="board.time">Срок</dt><dd data-i18n="days.mow">10–18 дней</dd></div>
-              <div><dt data-i18n="board.rate">Тариф</dt><dd data-i18n="board.rateV">от $3,5/кг</dd></div>
-              <div><dt data-i18n="board.cargo">Груз</dt><dd data-i18n="board.cargoV">коммерческий</dd></div>
-            </dl>
-            <a class="btn btn--quiet btn--block" href="#calc" data-pick="mow">
-              <span data-i18n="route.pickMow">Рассчитать до Москвы</span>
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a>
-          </article>
+      <div class="board" data-enter style="--d:240ms">
+        <div class="container">
+          <table class="board__table">
+            <thead>
+              <tr><th data-i18n="board.route">Направление</th><th data-i18n="board.time">Срок</th><th data-i18n="board.rate">Тариф</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="board__code">CN → ALA</span><span class="board__city" data-i18n="city.ala">Алматы</span></td>
+                <td class="mono" data-i18n="days.ala">4–6 дней</td>
+                <td class="mono" data-i18n="board.rateV">от $3,5/кг</td>
+              </tr>
+              <tr>
+                <td><span class="board__code">CN → MOW</span><span class="board__city" data-i18n="city.mow">Москва</span></td>
+                <td class="mono" data-i18n="days.mow">10–18 дней</td>
+                <td class="mono" data-i18n="board.rateV">от $3,5/кг</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
     <!-- Advantages -->
-    <section class="section section--tight" id="advantages">
-      <div class="container">
-        <div class="section__head">
+    <section class="section" id="advantages">
+      <div class="container split">
+        <div class="split__head">
           <p class="eyebrow" data-i18n="adv.eyebrow">Почему TOP SAULE</p>
           <h2 class="h2" data-i18n="adv.title">Быстро, надёжно, выгодно</h2>
           <p class="lead" data-i18n="adv.sub">Авиадоставка коммерческих грузов из Китая в Алматы и Москву — с понятной ценой и связью в мессенджере.</p>
         </div>
 
-        <ul class="boxes">
-          <li class="box">
-            <div class="box__top"><span class="num">01</span><svg class="box__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-package"/></svg></div>
-            <h3 data-i18n="adv.c1t">Приём коммерческих грузов</h3>
-            <p data-i18n="adv.c1p">Работаем с бизнесом: партии товаров для магазинов, селлеров и оптовых покупателей.</p>
+        <ul class="features">
+          <li class="feature">
+            <svg class="feature__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-package"/></svg>
+            <div>
+              <h3 data-i18n="adv.c1t">Приём коммерческих грузов</h3>
+              <p data-i18n="adv.c1p">Работаем с бизнесом: партии товаров для магазинов, селлеров и оптовых покупателей.</p>
+            </div>
           </li>
-          <li class="box">
-            <div class="box__top"><span class="num">02</span><svg class="box__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg></div>
-            <h3 data-i18n="adv.c2t">4–6 дней до Алматы, 10–18 до Москвы</h3>
-            <p data-i18n="adv.c2p">Авиаперевозка вместо долгих недель в пути: товар быстрее попадает на полки и к покупателям.</p>
+          <li class="feature">
+            <svg class="feature__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            <div>
+              <h3 data-i18n="adv.c2t">4–6 дней до Алматы, 10–18 до Москвы</h3>
+              <p data-i18n="adv.c2p">Авиаперевозка вместо долгих недель в пути: товар быстрее попадает на полки и к покупателям.</p>
+            </div>
           </li>
-          <li class="box">
-            <div class="box__top"><span class="num">03</span><svg class="box__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-weight"/></svg></div>
-            <h3 data-i18n="adv.c3t">Тариф от $3,5/кг на оба направления</h3>
-            <p data-i18n="adv.c3p">Стоимость считаем по весу и объёму груза и называем её заранее.</p>
+          <li class="feature">
+            <svg class="feature__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-weight"/></svg>
+            <div>
+              <h3 data-i18n="adv.c3t">Тариф от $3,5/кг на оба направления</h3>
+              <p data-i18n="adv.c3p">Стоимость считаем по весу и объёму груза и называем её заранее.</p>
+            </div>
           </li>
-          <li class="box">
-            <div class="box__top"><span class="num">04</span><svg class="box__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg></div>
-            <h3 data-i18n="adv.c4t">Связь в WhatsApp и Direct</h3>
-            <p data-i18n="adv.c4p">Консультируем и считаем стоимость там, где вам удобно: в WhatsApp или в Direct Instagram.</p>
+          <li class="feature">
+            <svg class="feature__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg>
+            <div>
+              <h3 data-i18n="adv.c4t">Связь в WhatsApp и Direct</h3>
+              <p data-i18n="adv.c4p">Консультируем и считаем стоимость там, где вам удобно: в WhatsApp или в Direct Instagram.</p>
+            </div>
           </li>
         </ul>
+      </div>
 
+      <div class="container">
         <p class="audience">
           <span class="audience__label" data-i18n="aud.title">Кому подходит</span>
           <span data-i18n="aud.list">селлерам маркетплейсов, магазинам и бутикам, оптовым покупателям, производствам</span>
@@ -228,52 +175,71 @@
     </section>
 
     <!-- Process -->
-    <section class="section section--white" id="process">
-      <div class="container">
-        <div class="section__head section__head--row">
-          <div>
-            <p class="eyebrow" data-i18n="proc.eyebrow">Маршрут груза</p>
-            <h2 class="h2" data-i18n="proc.title">Как мы работаем</h2>
-            <p class="lead" data-i18n="proc.sub">От заявки до получения — пять шагов. В Алматы груз идёт 4–6 дней, в Москву — 10–18 дней.</p>
-          </div>
+    <section class="section section--alt" id="process">
+      <div class="container split split--process">
+        <div class="split__head split__head--sticky">
+          <p class="eyebrow" data-i18n="proc.eyebrow">Маршрут груза</p>
+          <h2 class="h2" data-i18n="proc.title">Как мы работаем</h2>
+          <p class="lead" data-i18n="proc.sub">От заявки до получения — пять шагов. В Алматы груз идёт 4–6 дней, в Москву — 10–18 дней.</p>
           <a class="btn btn--quiet" data-wa href="https://wa.me/77051051099" target="_blank" rel="noopener">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
             <span data-i18n="proc.cta">Оставить заявку</span>
           </a>
+
+          <figure class="map">
+            <svg class="map__svg" viewBox="0 0 400 260" role="img" aria-label="Схема направлений: из Китая в Алматы за 4–6 дней и в Москву за 10–18 дней" data-i18n-aria="map.aria">
+              <path class="map__arc" d="M360 196 Q 296 128 210 136"/>
+              <path class="map__arc" d="M360 196 Q 232 16 48 52"/>
+              <circle class="map__dot" cx="48" cy="52" r="5"/>
+              <circle class="map__dot" cx="210" cy="136" r="5"/>
+              <circle class="map__dot map__dot--origin" cx="360" cy="196" r="5"/>
+              <text class="map__code" x="40" y="88">MOW</text>
+              <text class="map__city" x="40" y="108" data-i18n="city.mow">Москва</text>
+              <text class="map__days" x="40" y="126" data-i18n="days.mow">10–18 дней</text>
+              <text class="map__code" x="198" y="172">ALA</text>
+              <text class="map__city" x="198" y="192" data-i18n="city.ala">Алматы</text>
+              <text class="map__days" x="198" y="210" data-i18n="days.ala">4–6 дней</text>
+              <text class="map__code map__code--origin" x="372" y="232" text-anchor="end">CN</text>
+              <text class="map__city" x="372" y="252" text-anchor="end" data-i18n="city.cn">Китай</text>
+            </svg>
+          </figure>
         </div>
 
-        <ol class="steps">
-          <li class="step">
-            <span class="step__dot" aria-hidden="true"></span>
-            <p class="code step__code">WhatsApp · Direct</p>
-            <h3 data-i18n="proc.s1t">Заявка</h3>
-            <p data-i18n="proc.s1p">Пишете нам в WhatsApp или Direct: что за груз, сколько весит, какой объём.</p>
-          </li>
-          <li class="step">
-            <span class="step__dot" aria-hidden="true"></span>
-            <p class="code step__code" data-i18n="proc.s2c">вес × объём</p>
-            <h3 data-i18n="proc.s2t">Расчёт</h3>
-            <p data-i18n="proc.s2p">Считаем стоимость с учётом веса и объёма и согласовываем детали.</p>
-          </li>
-          <li class="step">
-            <span class="step__dot" aria-hidden="true"></span>
-            <p class="code step__code"><span class="code__route">CN</span></p>
-            <h3 data-i18n="proc.s3t">Приём в Китае</h3>
-            <p data-i18n="proc.s3p">Принимаем ваш груз в Китае и готовим его к отправке.</p>
-          </li>
-          <li class="step">
-            <span class="step__dot" aria-hidden="true"></span>
-            <p class="code step__code"><span class="code__route">CN → ALA · MOW</span></p>
-            <h3 data-i18n="proc.s4t">Авиаперелёт</h3>
-            <p data-i18n="proc.s4p">Груз летит самолётом: в Алматы 4–6 дней, в Москву 10–18 дней.</p>
-          </li>
-          <li class="step step--end">
-            <span class="step__dot" aria-hidden="true"></span>
-            <p class="code step__code"><span class="code__route">ALA · MOW</span></p>
-            <h3 data-i18n="proc.s5t">Получение в Алматы или Москве</h3>
-            <p data-i18n="proc.s5p">Груз прибывает в город назначения, и вы его получаете.</p>
-          </li>
-        </ol>
+        <div class="route" id="route">
+          <span class="route__track" aria-hidden="true"><span class="route__fill" id="routeFill"></span></span>
+          <ol class="steps">
+            <li class="step">
+              <span class="step__dot" aria-hidden="true"></span>
+              <p class="code step__code">WhatsApp · Direct</p>
+              <h3 data-i18n="proc.s1t">Заявка</h3>
+              <p data-i18n="proc.s1p">Пишете нам в WhatsApp или Direct: что за груз, сколько весит, какой объём.</p>
+            </li>
+            <li class="step">
+              <span class="step__dot" aria-hidden="true"></span>
+              <p class="code step__code" data-i18n="proc.s2c">вес × объём</p>
+              <h3 data-i18n="proc.s2t">Расчёт</h3>
+              <p data-i18n="proc.s2p">Считаем стоимость с учётом веса и объёма и согласовываем детали.</p>
+            </li>
+            <li class="step">
+              <span class="step__dot" aria-hidden="true"></span>
+              <p class="code step__code"><span class="code__route">CN</span></p>
+              <h3 data-i18n="proc.s3t">Приём в Китае</h3>
+              <p data-i18n="proc.s3p">Принимаем ваш груз в Китае и готовим его к отправке.</p>
+            </li>
+            <li class="step">
+              <span class="step__dot" aria-hidden="true"></span>
+              <p class="code step__code"><span class="code__route">CN → ALA · MOW</span></p>
+              <h3 data-i18n="proc.s4t">Авиаперелёт</h3>
+              <p data-i18n="proc.s4p">Груз летит самолётом: в Алматы 4–6 дней, в Москву 10–18 дней.</p>
+            </li>
+            <li class="step">
+              <span class="step__dot" aria-hidden="true"></span>
+              <p class="code step__code"><span class="code__route">ALA · MOW</span></p>
+              <h3 data-i18n="proc.s5t">Получение в Алматы или Москве</h3>
+              <p data-i18n="proc.s5p">Груз прибывает в город назначения, и вы его получаете.</p>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
 
@@ -287,74 +253,75 @@
         </div>
 
         <div class="calc">
-          <form class="sheet" id="calcForm" novalidate>
-            <div class="sheet__head">
-              <span>TOP SAULE · AIR CARGO</span>
-              <span data-i18n="calc.sheet">Заявка на расчёт</span>
+          <form class="calc__form" id="calcForm" novalidate>
+            <fieldset class="routes">
+              <legend data-i18n="calc.route">Направление</legend>
+              <div class="seg">
+                <label class="seg__opt">
+                  <input type="radio" name="route" value="ala" checked>
+                  <span><b data-i18n="city.ala">Алматы</b><small class="mono" data-i18n="days.ala">4–6 дней</small></span>
+                </label>
+                <label class="seg__opt">
+                  <input type="radio" name="route" value="mow">
+                  <span><b data-i18n="city.mow">Москва</b><small class="mono" data-i18n="days.mow">10–18 дней</small></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label for="cWeight" data-i18n="calc.weight">Вес одного места, кг</label>
+              <input id="cWeight" name="weight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="25">
             </div>
 
-            <div class="cells">
-              <fieldset class="cell cell--full">
-                <legend><span class="num">01</span><span data-i18n="calc.route">Направление</span></legend>
-                <div class="seg">
-                  <label class="seg__opt">
-                    <input type="radio" name="route" value="ala" checked>
-                    <span><b data-i18n="city.ala">Алматы</b><small data-i18n="days.ala">4–6 дней</small></span>
-                  </label>
-                  <label class="seg__opt">
-                    <input type="radio" name="route" value="mow">
-                    <span><b data-i18n="city.mow">Москва</b><small data-i18n="days.mow">10–18 дней</small></span>
-                  </label>
+            <fieldset class="dims">
+              <legend data-i18n="calc.dims">Габариты одного места, см</legend>
+              <div class="dims__row">
+                <div class="field field--sub">
+                  <label for="cL" data-i18n="calc.l">Длина</label>
+                  <input id="cL" name="l" type="number" inputmode="decimal" min="0" step="1" placeholder="60">
                 </div>
-              </fieldset>
-
-              <div class="cell">
-                <label for="cWeight"><span class="num">02</span><span data-i18n="calc.weight">Вес одного места, кг</span></label>
-                <input id="cWeight" name="weight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="25">
+                <span class="dims__x" aria-hidden="true">×</span>
+                <div class="field field--sub">
+                  <label for="cW" data-i18n="calc.w">Ширина</label>
+                  <input id="cW" name="w" type="number" inputmode="decimal" min="0" step="1" placeholder="40">
+                </div>
+                <span class="dims__x" aria-hidden="true">×</span>
+                <div class="field field--sub">
+                  <label for="cH" data-i18n="calc.h">Высота</label>
+                  <input id="cH" name="h" type="number" inputmode="decimal" min="0" step="1" placeholder="40">
+                </div>
               </div>
+            </fieldset>
 
-              <div class="cell">
-                <label for="cQty"><span class="num">03</span><span data-i18n="calc.qty">Количество мест</span></label>
+            <div class="calc__pair">
+              <div class="field">
+                <label for="cQty" data-i18n="calc.qty">Количество мест</label>
                 <div class="stepper">
                   <button type="button" class="stepper__btn" data-step="-1" aria-label="−1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
                   <input id="cQty" name="qty" type="number" inputmode="numeric" min="1" step="1" value="1">
-                  <button type="button" class="stepper__btn" data-step="1" aria-label="+1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+                  <button type="button" class="stepper__btn" data-step="1" aria-label="+1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></button>
                 </div>
               </div>
-
-              <div class="cell cell--third">
-                <label for="cL"><span class="num">04</span><span data-i18n="calc.l">Длина, см</span></label>
-                <input id="cL" name="l" type="number" inputmode="decimal" min="0" step="1" placeholder="60">
-              </div>
-              <div class="cell cell--third">
-                <label for="cW"><span class="num">05</span><span data-i18n="calc.w">Ширина, см</span></label>
-                <input id="cW" name="w" type="number" inputmode="decimal" min="0" step="1" placeholder="40">
-              </div>
-              <div class="cell cell--third">
-                <label for="cH"><span class="num">06</span><span data-i18n="calc.h">Высота, см</span></label>
-                <input id="cH" name="h" type="number" inputmode="decimal" min="0" step="1" placeholder="40">
-              </div>
-
-              <div class="cell cell--full">
-                <label for="cDesc"><span class="num">07</span><span data-i18n="calc.desc">Что за груз, необязательно</span></label>
+              <div class="field">
+                <label for="cDesc" data-i18n="calc.desc">Что за груз, необязательно</label>
                 <input id="cDesc" name="desc" type="text" maxlength="120" placeholder="Одежда, аксессуары" data-i18n-ph="calc.descPh">
               </div>
             </div>
 
-            <p class="sheet__hint" data-i18n="calc.hint">К оплате берётся больший из двух весов: фактический или объёмный (Д × Ш × В / 6000). Его умножаем на тариф от $3,5/кг.</p>
+            <p class="calc__hint" data-i18n="calc.hint">К оплате берётся больший из двух весов: фактический или объёмный (Д × Ш × В / 6000). Его умножаем на тариф от $3,5/кг.</p>
           </form>
 
           <div class="calc__side">
             <div class="tag" id="tag" aria-live="polite">
               <span class="tag__hole" aria-hidden="true"></span>
               <div class="tag__top">
-                <span>TOP SAULE</span>
+                <span class="tag__brand">TOP SAULE</span>
                 <span class="tag__kind">AIR CARGO</span>
               </div>
               <div class="tag__route">
-                <div><small data-i18n="tag.from">Откуда</small><b>CN</b><span data-i18n="city.cn">Китай</span></div>
-                <span class="tag__line" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-plane"/></svg></span>
-                <div class="t-end"><small data-i18n="tag.to">Куда</small><b id="rTo">ALA</b><span id="rToCity">Алматы</span></div>
+                <div><small data-i18n="tag.from">Откуда</small><b>CN</b><span class="tag__city" data-i18n="city.cn">Китай</span></div>
+                <svg class="tag__plane" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plane"/></svg>
+                <div class="t-end"><small data-i18n="tag.to">Куда</small><b id="rTo">ALA</b><span class="tag__city" id="rToCity">Алматы</span></div>
               </div>
               <dl class="tag__grid">
                 <div><dt data-i18n="tag.qty">Мест</dt><dd id="rQty">1</dd></div>
@@ -379,7 +346,7 @@
               </div>
             </div>
 
-            <a class="btn btn--accent btn--block" id="calcSend" href="https://wa.me/77051051099" target="_blank" rel="noopener">
+            <a class="btn btn--primary btn--block" id="calcSend" href="https://wa.me/77051051099" target="_blank" rel="noopener">
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
               <span data-i18n="calc.send">Отправить расчёт в WhatsApp</span>
             </a>
@@ -390,9 +357,9 @@
     </section>
 
     <!-- FAQ -->
-    <section class="section section--white" id="faq">
+    <section class="section section--alt" id="faq">
       <div class="container split">
-        <div class="section__head">
+        <div class="split__head">
           <p class="eyebrow" data-i18n="faq.eyebrow">Вопросы</p>
           <h2 class="h2" data-i18n="faq.title">Частые вопросы</h2>
           <p class="lead" data-i18n="faq.sub">Не нашли ответ? Напишите нам — ответим и посчитаем стоимость.</p>
@@ -429,31 +396,36 @@
 
     <!-- Contacts -->
     <section class="section" id="contacts">
-      <div class="container">
-        <div class="cta">
-          <div>
-            <p class="eyebrow" data-i18n="cta.eyebrow">Контакты</p>
-            <h2 class="h2" data-i18n="cta.title">Готовы отправить груз?</h2>
-            <p class="lead" data-i18n="cta.sub">Расчёт стоимости и консультация — в WhatsApp и Direct.</p>
-          </div>
-          <div class="cta__side">
-            <a class="cta__phone" href="tel:+77051051099">+7 705 105 10 99</a>
-            <div class="cta__actions">
-              <a class="btn btn--accent" data-wa href="https://wa.me/77051051099" target="_blank" rel="noopener">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
-                <span data-i18n="cta.wa">Написать в WhatsApp</span>
-              </a>
-              <a class="btn btn--dark" href="https://ig.me/m/topsaule" target="_blank" rel="noopener">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ig"/></svg>
-                <span data-i18n="cta.ig">Написать в Direct</span>
-              </a>
-              <a class="btn btn--dark" href="tel:+77051051099">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg>
-                <span data-i18n="cta.tel">Позвонить</span>
-              </a>
-            </div>
-          </div>
+      <div class="container split">
+        <div class="split__head">
+          <p class="eyebrow" data-i18n="cta.eyebrow">Контакты</p>
+          <h2 class="h2" data-i18n="cta.title">Готовы отправить груз?</h2>
+          <p class="lead" data-i18n="cta.sub">Расчёт стоимости и консультация — в WhatsApp и Direct.</p>
         </div>
+
+        <ul class="contacts">
+          <li>
+            <a class="contact" data-wa href="https://wa.me/77051051099" target="_blank" rel="noopener">
+              <svg class="contact__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+              <span class="contact__text"><b data-i18n="cta.wa">Написать в WhatsApp</b><span class="mono">+7 705 105 10 99</span></span>
+              <svg class="contact__arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+            </a>
+          </li>
+          <li>
+            <a class="contact" href="https://ig.me/m/topsaule" target="_blank" rel="noopener">
+              <svg class="contact__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ig"/></svg>
+              <span class="contact__text"><b data-i18n="cta.ig">Написать в Direct</b><span class="mono">@topsaule</span></span>
+              <svg class="contact__arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+            </a>
+          </li>
+          <li>
+            <a class="contact" href="tel:+77051051099">
+              <svg class="contact__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg>
+              <span class="contact__text"><b data-i18n="cta.tel">Позвонить</b><span class="mono">+7 705 105 10 99</span></span>
+              <svg class="contact__arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+            </a>
+          </li>
+        </ul>
       </div>
     </section>
   </main>
@@ -471,7 +443,7 @@
         <p class="footer__slogan" data-i18n="foot.slogan">Ваш груз — наш маршрут</p>
       </div>
       <nav class="footer__nav" aria-label="Разделы">
-        <a href="#routes" data-i18n="nav.routes">Направления</a>
+        <a href="#advantages" data-i18n="nav.adv">Преимущества</a>
         <a href="#process" data-i18n="nav.process">Как работаем</a>
         <a href="#calc" data-i18n="nav.calc">Калькулятор</a>
         <a href="#faq" data-i18n="nav.faq">Вопросы</a>
@@ -502,6 +474,7 @@
       <path fill="currentColor" d="M8.7 7.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.4l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.3 0 .6.6 1 1.4 1.9 2.6 2.5.2.1.4.1.6-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.4.4 0 .6-.2 1.3-.8 1.7-.6.4-1.5.6-2.6.2-1.4-.5-3-1.4-4.3-2.8-1.2-1.3-2-2.7-2.3-3.9-.2-1 .1-1.6.4-2z"/>
     </symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
     <symbol id="i-package" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.7 4.73a2 2 0 0 0 2 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></g></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
