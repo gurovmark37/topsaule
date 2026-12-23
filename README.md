@@ -14,7 +14,7 @@
 ## Что можно поменять (в начале `js/main.js`)
 ```js
 const CONFIG = {
-  whatsapp: '77051051099',   // номер WhatsApp
+  whatsapp: '77472894023',   // номер WhatsApp
   routes: {                  // направления и тариф $/кг для каждого
     ala: { code: 'ALA', ratePerKg: 3.5 },   // Алматы, 4–6 дней
     mow: { code: 'MOW', ratePerKg: 3.5 }    // Москва, 10–18 дней
