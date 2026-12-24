@@ -2,25 +2,30 @@ import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import cloudsUrl from '../assets/earth-clouds.webp';
-import landUrl from '../assets/earth-land.webp';
-import landSmallUrl from '../assets/earth-land-s.webp';
+import dayUrl from '../assets/earth-day.webp';
 import lightsUrl from '../assets/earth-lights.webp';
-import lightsSmallUrl from '../assets/earth-lights-s.webp';
-import planeUrl from '../assets/plane.glb?url';
 import reliefUrl from '../assets/earth-relief.webp';
+import waterUrl from '../assets/earth-water.webp';
+import euDayUrl from '../assets/eu-day.webp';
+import euLightsUrl from '../assets/eu-lights.webp';
+import euReliefUrl from '../assets/eu-relief.webp';
+import euWaterUrl from '../assets/eu-water.webp';
+import planeUrl from '../assets/plane.glb?url';
 import { flight, lerp, smooth } from '../lib/flight';
 import { PLACES, R, ROUTES, newFrame, type Frame, type Route } from './geo';
-import { airFrag, airVert, earthFrag, earthVert, glareFrag, glareVert, routeFrag, routeVert } from './shaders';
+import { airFrag, airVert, earthFrag, earthVert, glareFrag, glareVert, routeFrag, routeVert, studioFrag } from './shaders';
 
-const TEAL = new THREE.Color('#2fd9c0');
-const WARM = new THREE.Color('#ffc48a');
+const TEAL = new THREE.Color('#35c9c0');
+const WARM = new THREE.Color('#ffffff');
+/** uv rectangle of the detailed Eurasia maps inside the world map */
+const EURASIA = new THREE.Vector4(0.52222, 0.51123, 0.9165, 0.93359);
 const small = typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 700;
 const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Everything the scene needs per frame, written once by <Director/> and read by the rest. */
-const live = { uA: 0.03, uB: 0.16, sun: new THREE.Vector3(0, 0, 1), scaleA: 1, scaleB: 1, labels: 0, time: 0 };
+const live = { uA: 0.03, uB: 0.16, sun: new THREE.Vector3(0, 0, 1), scaleA: 1, scaleB: 1, labels: 0, time: 0, plane: newFrame(), lead: 'B' as 'A' | 'B' };
 
 // ------------------------------------------------------------------ timeline
 const uB = (s: number) => lerp(0.15, 0.27, smooth(0, 0.6, s)) + lerp(0, 0.7, smooth(0.62, 0.92, s));
@@ -96,13 +101,13 @@ function Director() {
 
     let mix = 0;
     if (flight.scene === 'finale') {
-      live.uA = lerp(0.72, 0.8, st.f); live.uB = 0.3; live.scaleA = 1; live.scaleB = 0; live.labels = 0;
+      live.uA = lerp(0.72, 0.8, st.f); live.uB = 0.3; live.lead = 'A'; live.scaleA = 1; live.scaleB = 0; live.labels = 0;
       make(5, a);
       ROUTES.ala.frame(0.8, fr);
       sunBehind(live.sun, fr, lerp(0.09, 0.0, smooth(0.25, 1, st.f)) - (tall ? 0.05 : 0), tall ? -0.02 : -0.17);
     } else {
       live.uA = uA(S); live.uB = uB(S);
-      live.scaleA = smooth(0.17, 0.24, S) * (1 - smooth(0.6, 0.66, S) * (1 - smooth(0.9, 0.95, S))); live.scaleB = 1 - smooth(0.33, 0.39, S) * (1 - smooth(0.56, 0.6, S)); live.sun.copy(st.sunStory);
+      live.scaleA = smooth(0.17, 0.24, S) * (1 - smooth(0.6, 0.66, S) * (1 - smooth(0.9, 0.95, S))); live.scaleB = 1 - smooth(0.33, 0.39, S) * (1 - smooth(0.56, 0.6, S)); live.sun.copy(st.sunStory); live.lead = S > 0.2 && S < 0.63 ? 'A' : 'B';
       const cuts = [[0.13, 0.25], [0.33, 0.42], [0.58, 0.7], [0.9, 0.98]];
       let n = 0; while (n < 4 && S > cuts[n][1]) n++;
       make(n, a);
@@ -127,15 +132,20 @@ function Director() {
 
 // ------------------------------------------------------------------ planet
 function Planet() {
-  const [lights, land, relief, clouds] = useLoader(THREE.TextureLoader, [small ? lightsSmallUrl : lightsUrl, small ? landSmallUrl : landUrl, reliefUrl, cloudsUrl]);
+  const maps = useLoader(THREE.TextureLoader, [lightsUrl, dayUrl, reliefUrl, waterUrl, euLightsUrl, euDayUrl, euReliefUrl, euWaterUrl, cloudsUrl]);
   const gl = useThree((s) => s.gl);
   const { earth, air } = useMemo(() => {
-    for (const t of [lights, land, relief, clouds]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy()); t.colorSpace = THREE.NoColorSpace; }
+    const names = ['uLights', 'uDay', 'uRelief', 'uWater', 'uLightsE', 'uDayE', 'uReliefE', 'uWaterE', 'uClouds'], u: Record<string, THREE.IUniform> = { uSun: { value: live.sun }, uTime: { value: 0 }, uBox: { value: EURASIA } };
+    maps.forEach((t, i) => {
+      const region = names[i].endsWith('E');
+      t.wrapS = region ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = Math.min(small ? 8 : 16, gl.capabilities.getMaxAnisotropy());
+      t.colorSpace = names[i].startsWith('uDay') ? THREE.SRGBColorSpace : THREE.NoColorSpace; u[names[i]] = { value: t };
+    });
     return {
-      earth: new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: earthFrag, uniforms: { uLights: { value: lights }, uLand: { value: land }, uRelief: { value: relief }, uClouds: { value: clouds }, uSun: { value: live.sun }, uTime: { value: 0 } } }),
+      earth: new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: earthFrag, uniforms: u }),
       air: new THREE.ShaderMaterial({ vertexShader: airVert, fragmentShader: airFrag, uniforms: { uSun: { value: live.sun }, uR: { value: R } }, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }),
     };
-  }, [lights, land, relief, clouds, gl]);
+  }, [maps, gl]);
   useFrame(() => { earth.uniforms.uTime.value = live.time; });
   return (
     <>
@@ -177,8 +187,8 @@ function RouteLine({ route, which }: { route: Route; which: 'A' | 'B' }) {
   const { geo, mat } = useMemo(() => {
     const pts = Array.from({ length: 121 }, (_, i) => route.point(i / 120));
     return {
-      geo: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, 0.0055, 6),
-      mat: new THREE.ShaderMaterial({ vertexShader: routeVert, fragmentShader: routeFrag, uniforms: { uHead: { value: 0 }, uAlpha: { value: 1 }, uDots: { value: which === 'A' ? 60 : 100 }, uColor: { value: TEAL }, uWarm: { value: WARM } }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }),
+      geo: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 360, 0.003, 7),
+      mat: new THREE.ShaderMaterial({ vertexShader: routeVert, fragmentShader: routeFrag, uniforms: { uHead: { value: 0 }, uAlpha: { value: 1 }, uColor: { value: TEAL }, uWarm: { value: WARM } }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }),
     };
   }, [route, which]);
   useFrame(() => { mat.uniforms.uHead.value = which === 'A' ? live.uA : live.uB; mat.uniforms.uAlpha.value = which === 'A' ? live.scaleA : live.scaleB; });
@@ -204,12 +214,21 @@ function Place({ at }: { at: THREE.Vector3 }) {
 
 const PLANE = 0.86; // length on screen units; the globe is 20 across, so the aircraft is deliberately oversized
 function Aircraft({ route, which }: { route: Route; which: 'A' | 'B' }) {
-  const gltf = useLoader(GLTFLoader, planeUrl);
+  const gltf = useLoader(GLTFLoader, planeUrl, (l) => { l.setMeshoptDecoder(MeshoptDecoder); });
   const ref = useRef<THREE.Group>(null);
   const strobe = useRef<THREE.Mesh>(null);
   const model = useMemo(() => {
     const m = gltf.scene.clone(true);
-    m.traverse((o) => { const mesh = o as THREE.Mesh; if (mesh.isMesh) { const mt = mesh.material as THREE.MeshStandardMaterial; mt.envMapIntensity = 0.5; if (mt.map) mt.map.anisotropy = 8; } });
+    m.traverse((o) => {
+      const mesh = o as THREE.Mesh; if (!mesh.isMesh) return;
+      mesh.castShadow = mesh.receiveShadow = true;
+      const old = mesh.material as THREE.MeshStandardMaterial; if (old.map) old.map.anisotropy = 16; if (old.normalMap) old.normalMap.anisotropy = 8;
+      if (/hull|fin|cowl|navy|belly/.test(old.name)) { // clear lacquer over the paint
+        const p = new THREE.MeshPhysicalMaterial({ map: old.map, color: old.color, vertexColors: old.vertexColors, normalMap: old.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.42, metalness: 0, clearcoat: 0.75, clearcoatRoughness: 0.1 });
+        mesh.material = p;
+      } else if (old.name === 'wing') { old.roughness = 0.38; old.metalness = 0.35; old.normalScale.set(0.6, 0.6); }
+      if (/blade/.test(old.name)) old.side = THREE.DoubleSide;
+    });
     return m;
   }, [gltf]);
   const st = useMemo(() => ({ f: newFrame(), m: new THREE.Matrix4() }), []);
@@ -218,6 +237,7 @@ function Aircraft({ route, which }: { route: Route; which: 'A' | 'B' }) {
     const u = which === 'A' ? live.uA : live.uB, k = which === 'A' ? live.scaleA : live.scaleB;
     g.visible = k > 0.01;
     route.frame(u, st.f);
+    if (which === live.lead) { live.plane.p.copy(st.f.p); live.plane.t.copy(st.f.t); live.plane.u.copy(st.f.u); live.plane.s.copy(st.f.s); }
     st.m.makeBasis(st.f.s.clone().negate(), st.f.u, st.f.t);
     g.position.copy(st.f.p); g.quaternion.setFromRotationMatrix(st.m);
     g.rotateZ(Math.sin(live.time * 0.5 + (which === 'A' ? 0 : 2)) * 0.035); g.rotateX(Math.sin(live.time * 0.37) * 0.012);
@@ -228,25 +248,39 @@ function Aircraft({ route, which }: { route: Route; which: 'A' | 'B' }) {
   return (
     <group ref={ref}>
       <primitive object={model} />
-      {lamp('#ff4a3d', [0.462, 0.066, -0.125])}{lamp('#48ff9a', [-0.462, 0.066, -0.125])}
-      <mesh ref={strobe} position={[0, 0.056, -0.03]}><sphereGeometry args={[0.006, 10, 8]} /><meshBasicMaterial color="#ffffff" toneMapped={false} /></mesh>
+      {lamp("#ff4a3d", [0.4445, 0.0305, -0.062], 0.0032)}{lamp("#48ff9a", [-0.4445, 0.0305, -0.062], 0.0032)}
+      <mesh ref={strobe} position={[0, 0.0495, 0.12]}><sphereGeometry args={[0.0045, 10, 8]} /><meshBasicMaterial color="#ffffff" toneMapped={false} /></mesh>
     </group>
   );
 }
 
 function Lights() {
-  const sun = useRef<THREE.DirectionalLight>(null), fill = useRef<THREE.DirectionalLight>(null);
+  const sun = useRef<THREE.DirectionalLight>(null), key = useRef<THREE.DirectionalLight>(null);
   const { gl, scene } = useThree();
+  const v = useMemo(() => ({ x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), m: new THREE.Matrix4() }), []);
   useEffect(() => {
-    const p = new THREE.PMREMGenerator(gl), env = p.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = env.texture; scene.environmentIntensity = 0.34;
-    return () => { env.dispose(); p.dispose(); scene.environment = null; };
+    const p = new THREE.PMREMGenerator(gl), s = new THREE.Scene(), g = new THREE.SphereGeometry(10, 64, 48), m = new THREE.ShaderMaterial({ vertexShader: airVert, fragmentShader: studioFrag, side: THREE.BackSide });
+    s.add(new THREE.Mesh(g, m)); const env = p.fromScene(s, 0, 0.1, 50);
+    scene.environment = env.texture; scene.environmentIntensity = 0.85;
+    return () => { env.dispose(); p.dispose(); g.dispose(); m.dispose(); scene.environment = null; };
   }, [gl, scene]);
   useFrame(({ camera }) => {
-    sun.current?.position.copy(live.sun).multiplyScalar(50);
-    fill.current?.position.copy(camera.position).addScaledVector(camera.up, 6);
+    const f = live.plane, s = sun.current, k = key.current; if (!s || !k) return;
+    s.position.copy(f.p).addScaledVector(live.sun, 6); s.target.position.copy(f.p); s.target.updateMatrixWorld();
+    // main light: high over the camera's shoulder, so the hull gets a bright top and a shaded belly
+    v.x.copy(camera.position).sub(f.p).normalize(); v.y.crossVectors(f.u, v.x).normalize();
+    k.position.copy(f.p).addScaledVector(v.x, 1.6).addScaledVector(v.y, -2.2).addScaledVector(f.u, 3.4); k.target.position.copy(f.p); k.target.updateMatrixWorld();
+    // the reflected studio turns with the aircraft: +Y is its up, +X points at the sun
+    v.y.copy(f.u); v.x.copy(live.sun).addScaledVector(f.u, -live.sun.dot(f.u)).normalize(); v.z.crossVectors(v.x, v.y);
+    v.m.makeBasis(v.x, v.y, v.z); scene.environmentRotation.setFromRotationMatrix(v.m);
   });
-  return (<><directionalLight ref={sun} color="#ffb070" intensity={4.2} /><directionalLight ref={fill} color="#a9d4ff" intensity={0.95} /></>);
+  const res = small ? 1024 : 2048, cam = { 'shadow-camera-left': -0.62, 'shadow-camera-right': 0.62, 'shadow-camera-top': 0.62, 'shadow-camera-bottom': -0.62, 'shadow-camera-near': 1, 'shadow-camera-far': 9 };
+  return (
+    <>
+      <directionalLight ref={sun} color="#ffab62" intensity={3} />
+      <directionalLight ref={key} color="#dbe9ff" intensity={2.1} castShadow shadow-mapSize={[res, res]} shadow-bias={-0.0004} shadow-normalBias={0.002} shadow-radius={3} {...cam} />
+    </>
+  );
 }
 
 /** Moves the HTML place names over their dots. */
@@ -291,7 +325,7 @@ export default function World({ labels, onReady }: { labels: React.RefObject<HTM
     return () => { flight.listeners.delete(l); };
   }, []);
   return (
-    <Canvas frameloop={on ? 'always' : 'never'} dpr={Math.min(window.devicePixelRatio, small ? 1.6 : 1.5)} gl={{ antialias: true, powerPreference: 'high-performance', toneMappingExposure: 1.15 }} camera={{ fov: 35, position: [0, 0, 30] }}>
+    <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop={on ? 'always' : 'never'} dpr={Math.min(window.devicePixelRatio, small ? 1.6 : 1.5)} gl={{ antialias: true, powerPreference: 'high-performance', toneMappingExposure: 1.1 }} camera={{ fov: 35, position: [0, 0, 30] }}>
       <color attach="background" args={['#030509']} />
       <Suspense fallback={null}>
         <Director /><Lights /><Stars /><Planet />

@@ -21,10 +21,14 @@ React, TypeScript, Tailwind CSS, Three.js (React Three Fiber), GSAP ScrollTrigge
 
 - `app/src/three/World.tsx` — полёт над Землёй: камера, маршруты, самолёт, солнце
 - `app/src/three/BoxLab.tsx` — 3D-коробка в калькуляторе
-- `app/blender/` — модель самолёта, его раскраска и сцена с паллетой для Blender (Python)
-- `app/scripts/` — подготовка кадров, предварительная отрисовка страницы, копирование сборки в корень
+- `app/blender/` — всё, что сделано в Blender и на Python:
+  - `logo.py` — логотип, перерисованный с поста компании
+  - `shape.py`, `livery.py`, `plane.py` — самолёт: форма, раскраска, модель
+  - `packaging.py` — картон, скотч и накладные; `cargo.py` — сцена погрузки на перроне
+- `app/scripts/` — подготовка кадров, стоп-кадры, предварительная отрисовка страницы, копирование сборки в корень
 
-Карты Земли сделаны из снимков NASA (Blue Marble, Black Marble), это общественное достояние.
+Шрифты: Fira Sans и Fira Sans Condensed (SIL Open Font License), оставлены только нужные буквы, включая казахские.
+Карты Земли: [Solar System Scope](https://www.solarsystemscope.com/textures/), лицензия CC BY 4.0. Ссылка на авторов стоит внизу сайта, её нужно сохранить.
 
 ## Свой домен
 Сборка работает на любом адресе. После покупки домена добавьте файл `CNAME` в `app/public/`

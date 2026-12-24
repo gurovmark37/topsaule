@@ -8,8 +8,8 @@ import { Icon, Magnetic, Reveal, ext } from './bits';
 // Rendered in Blender (app/blender/cargo.py), scrubbed by the scroll.
 const big = Object.values(import.meta.glob<string>('../assets/cargo/l/*.webp', { eager: true, query: '?url', import: 'default' }));
 const little = Object.values(import.meta.glob<string>('../assets/cargo/s/*.webp', { eager: true, query: '?url', import: 'default' }));
-/** last frame of every step in the 96-frame shot */
-const ENDS = [0, 13, 33, 57, 79, 95];
+/** where every step ends inside the shot */
+const ENDS = [0, 12, 31, 52, 77, 95];
 
 export function Process() {
   const { t } = useLang();
@@ -20,14 +20,14 @@ export function Process() {
     const el = root.current!, cv = canvas.current!, ctx = cv.getContext('2d')!;
     const mobile = window.innerWidth < 1024, urls = mobile ? little : big, total = urls.length, imgs: HTMLImageElement[] = [];
     let want = 0, shown = 0, last = '', loaded = false, live = false;
-    const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2), s = Math.round(Math.min(r.width * d, 1000)); if (cv.width !== s) { cv.width = cv.height = s; last = ''; } };
+    const size = () => { const r = cv.getBoundingClientRect(), k = Math.min(devicePixelRatio, 2, 1600 / r.width), w = Math.round(r.width * k), h = Math.round(r.height * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; last = ''; } };
     const draw = () => {
       shown += (want - shown) * (reduced() ? 1 : 0.16);
       let i = Math.round(clamp01(shown) * (total - 1));
       while (i > 0 && !(imgs[i]?.complete && imgs[i].naturalWidth)) i--; // nearest frame that has arrived
       const im = imgs[i];
       if (!im?.complete || !im.naturalWidth || last === `${i}`) return;
-      last = `${i}`; ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(im, 0, 0, cv.width, cv.height);
+      last = `${i}`; const z = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight), w = im.naturalWidth * z, h = im.naturalHeight * z; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (cv.width - w) * 0.62, (cv.height - h) / 2, w, h);
     };
     const load = () => {
       if (loaded) return; loaded = true;
@@ -51,21 +51,22 @@ export function Process() {
   return (
     <section ref={root} id="process" className="relative h-[520svh] bg-ink max-lg:h-[460svh]">
       <div className="sticky top-0 h-[100svh] overflow-clip">
-        <canvas ref={canvas} aria-hidden="true" className="soft absolute left-1/2 top-[8svh] short:left-auto short:right-4 short:top-[4rem] short:w-[82svh] short:translate-x-0 aspect-square w-[min(118vw,62svh)] -translate-x-1/2 lg:left-auto lg:right-[max(-4vw,-3rem)] lg:top-1/2 lg:w-[min(64vw,104svh)] lg:translate-x-0 lg:-translate-y-1/2" />
-        <div className="wrap relative flex h-full flex-col justify-end pb-[6svh] lg:justify-center lg:pb-0">
-          <Reveal text={t.process.title} className="display h2 max-lg:absolute max-lg:top-[5.5rem]" />
-          <ol className="relative mt-4 grid lg:mt-12 lg:max-w-[27rem] lg:gap-1">
+        <canvas ref={canvas} aria-hidden="true" className="absolute inset-x-0 top-[4.75rem] aspect-[1.13] w-full short:inset-y-0 short:aspect-auto short:h-full lg:inset-0 lg:aspect-auto lg:h-full" />
+        <div aria-hidden="true" className="absolute inset-x-0 top-[calc(4.75rem+88.5vw-6rem)] h-[calc(6rem+2px)] bg-[linear-gradient(0deg,var(--color-ink),transparent)] short:inset-0 short:h-auto lg:inset-0 lg:h-auto short:bg-[linear-gradient(90deg,var(--color-ink)_22%,transparent_70%)] lg:bg-[linear-gradient(90deg,var(--color-ink)_12%,rgb(4_10_19/.78)_30%,transparent_56%)]" />
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-ink to-transparent" />
+        <div className="wrap relative flex h-full flex-col justify-end pb-[5svh] lg:justify-center lg:pb-0">
+          <Reveal text={t.process.title} className="display h2 max-w-[8em] max-lg:text-[2.35rem] short:max-w-none" />
+          <ol className="relative mt-4 grid lg:mt-10 lg:max-w-[25rem]">
             {t.process.steps.map((s, i) => (
-              <li key={i} aria-current={step === i ? 'step' : undefined} className={`transition-[opacity,transform] duration-500 ease-out-soft max-lg:col-start-1 max-lg:row-start-1 ${step === i ? 'opacity-100' : 'max-lg:translate-y-4 max-lg:opacity-0 lg:opacity-35'}`}>
-                <h3 className="text-[1.5rem] font-medium leading-tight tracking-tight lg:py-2 lg:text-[1.65rem]" style={{ fontStretch: '125%' }}>{s.t}</h3>
+              <li key={i} aria-current={step === i ? 'step' : undefined} className={`transition-[opacity,transform] duration-500 ease-out-soft max-lg:col-start-1 max-lg:row-start-1 ${step === i ? 'opacity-100' : 'max-lg:translate-y-3 max-lg:opacity-0 lg:opacity-45'}`}>
+                <h3 className="text-[1.4rem] font-medium leading-snug lg:py-1.5 lg:text-[1.5rem]"><span className="mr-3 text-teal">{i + 1}</span>{s.t}</h3>
                 <div className={`grid transition-[grid-template-rows] duration-500 ease-out-soft ${step === i ? 'lg:grid-rows-[1fr]' : 'lg:grid-rows-[0fr]'}`}>
-                  <p className="min-h-[4.9rem] overflow-hidden text-[1.08rem] text-mist max-lg:mt-2 short:min-h-[3.6rem] short:max-w-[50%] lg:min-h-0"><span className="block lg:min-h-[4.6rem] lg:pb-4">{s.p}</span></p>
+                  <p className="min-h-[3.4rem] overflow-hidden text-mist max-lg:mt-1 short:max-w-[24rem] lg:min-h-0 lg:pl-[1.55rem]"><span className="block lg:min-h-[4.2rem] lg:pb-3">{s.p}</span></p>
                 </div>
               </li>
             ))}
           </ol>
-          <div aria-hidden="true" className="mt-5 flex gap-1.5 short:mt-2 short:w-1/2 lg:hidden">{t.process.steps.map((_, i) => <span key={i} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${i <= step ? 'bg-dawn' : 'bg-fog/15'}`} />)}</div>
-          <Magnetic href={waLink(t.msg.hello)} {...ext} className="btn-line mt-6 self-start max-lg:self-stretch short:mt-4 short:self-start lg:mt-10"><Icon name="wa" />{t.process.cta}</Magnetic>
+          <Magnetic href={waLink(t.msg.hello)} {...ext} className="btn-main mt-4 self-start max-sm:self-stretch short:mt-3 short:self-start lg:mt-8"><Icon name="wa" />{t.process.cta}</Magnetic>
         </div>
       </div>
     </section>

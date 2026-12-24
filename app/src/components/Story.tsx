@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { type RouteKey, waLink } from '../config';
 import { useLang } from '../lang';
-import { flight, lerp, ownCanvas, smooth } from '../lib/flight';
+import { flight, ownCanvas, smooth } from '../lib/flight';
 import { ScrollTrigger, reduced } from '../lib/motion';
 import { Icon, Magnetic, ext } from './bits';
 
@@ -21,9 +21,6 @@ export function Story({ onPick }: { onPick: (r: RouteKey) => void }) {
         p.style.visibility = on < 0.01 ? 'hidden' : 'visible';
         p.style.opacity = on.toFixed(3);
         p.style.transform = calm ? '' : `translateY(${((1 - inn) * 60 - out * 60).toFixed(1)}px)`;
-        // the longer the flight has lasted, the wider the number of days
-        const big = p.querySelector<HTMLElement>('[data-days]');
-        if (big && !calm) big.style.fontStretch = `${lerp(40, 151, smooth(a, c, s)).toFixed(1)}%`;
       });
     };
     const st = ScrollTrigger.create({ trigger: el, start: 'top top', end: 'bottom bottom', onUpdate: (x) => paint(x.progress), onRefresh: (x) => paint(x.progress) });
@@ -34,13 +31,12 @@ export function Story({ onPick }: { onPick: (r: RouteKey) => void }) {
   const leg = (r: RouteKey, right: boolean) => (
     <div data-ch className={`invisible absolute inset-x-0 bottom-0 pb-[7svh] ${right ? 'lg:text-right' : ''}`}>
       <div className="wrap">
-        <h2 className="text-[clamp(1.15rem,1.9vw,1.6rem)] font-medium text-dawn">{t.leg[r].name}</h2>
-        <p className={`mt-1 flex items-baseline gap-x-[clamp(.6rem,1.6vw,1.6rem)] ${right ? 'lg:justify-end' : ''}`}>
-          <span data-days className="display block whitespace-nowrap text-[clamp(6rem,18vw,17rem)] !leading-[.86] tabular-nums" style={{ fontStretch: '151%', fontWeight: 300, letterSpacing: '-.07em' }}>{t.days[r]}</span>
-          <span className="display text-[clamp(1.6rem,4vw,3.6rem)]">{t.days.unit}</span>
+        <h2 className="text-[clamp(1.25rem,1.9vw,1.65rem)] font-medium">{t.leg[r].name}</h2>
+        <p className="display mt-1 whitespace-nowrap text-[clamp(5.4rem,min(17vw,30svh),16rem)] !leading-[.86]">
+          {t.days[r]} <span className="text-[.42em]">{t.days.unit}</span>
         </p>
-        <div className={`mt-6 flex flex-wrap items-center gap-x-8 gap-y-5 ${right ? 'lg:justify-end' : ''}`}>
-          <p className="max-w-[24rem] text-[1.1rem] text-fog/85">{t.leg[r].text}</p>
+        <div className={`mt-7 flex flex-wrap items-center gap-x-7 gap-y-5 ${right ? 'lg:justify-end' : ''}`}>
+          <p className="text-[1.2rem]">{t.leg[r].text}</p>
           <Magnetic href="#calc" className="btn-line" onClick={() => onPick(r)}>{t.leg[r].cta}</Magnetic>
         </div>
       </div>
@@ -55,32 +51,29 @@ export function Story({ onPick }: { onPick: (r: RouteKey) => void }) {
 
         <div data-ch className="absolute inset-x-0 bottom-0 pb-[7svh]">
           <div className="wrap">
-            <h1 key={t.hero.title[0]} className="display rise text-[clamp(2.1rem,min(10.9vw,11.6svh),8.2rem)] short:text-[10svh]">
-              {t.hero.title.map((l, i) => <span key={l} className="block"><span className="mask"><span className="w">{l}</span></span>{i < 3 ? ' ' : ''}</span>)}
+            <h1 key={t.hero.title[0]} className="display rise text-[clamp(2.5rem,min(10.6vw,12.5svh),3.4rem)] lg:text-[clamp(3.4rem,min(6.1vw,13svh),7.4rem)] short:text-[12svh]">
+              {t.hero.title.map((l, i) => <span key={l} className="block"><span className="mask"><span className="w">{l}</span></span>{i < 2 ? ' ' : ''}</span>)}
             </h1>
-            <div className="appear mt-7 flex flex-wrap items-center gap-x-10 gap-y-6 max-[379px]:mt-4 max-[379px]:gap-y-4 short:mt-4 short:gap-x-5">
-              <p className="max-w-[23rem] text-[1.1rem] text-fog/85 max-[379px]:text-[1rem] short:max-w-[17rem] short:text-[1rem]">{t.hero.sub}</p>
-              <div className="flex flex-wrap gap-3">
-                <Magnetic href="#calc" className="btn-sun">{t.hero.calc}</Magnetic>
-                <Magnetic href={waLink(t.msg.hello)} {...ext} aria-label={t.finale.wa} className="btn-line max-[379px]:w-14 max-[379px]:!px-0"><Icon name="wa" /><span className="max-[379px]:hidden">{t.hero.wa}</span></Magnetic>
-              </div>
-              <p className="ml-auto hidden items-center gap-3 text-[.95rem] text-mist xl:flex">{t.hero.scroll}<Icon name="down" className="dip size-5" /></p>
+            <p className="appear mt-5 max-w-[27rem] text-[1.2rem] leading-[1.45] max-[379px]:mt-3 max-[379px]:text-[1.05rem] short:mt-3 short:text-[1.05rem]">{t.hero.sub}</p>
+            <div className="appear mt-7 flex flex-wrap gap-3 max-[379px]:mt-5 short:mt-4">
+              <Magnetic href="#calc" className="btn-main">{t.hero.calc}</Magnetic>
+              <Magnetic href={waLink(t.msg.hello)} {...ext} aria-label={t.finale.wa} className="btn-line max-[379px]:w-14 max-[379px]:!px-0"><Icon name="wa" /><span className="max-[379px]:hidden">{t.hero.wa}</span></Magnetic>
             </div>
           </div>
         </div>
 
         <div data-ch className="invisible absolute inset-x-0 bottom-0 pb-[9svh] lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:pb-0">
           <div className="wrap">
-            <h2 className="display h2 max-w-[10em]">{t.origin.title}</h2>
-            <p className="mt-6 max-w-[25rem] text-[1.1rem] text-fog/85">{t.origin.text}</p>
+            <h2 className="display h2 max-w-[9em]">{t.origin.title}</h2>
+            <p className="mt-5 max-w-[26rem] text-[1.2rem] leading-[1.45]">{t.origin.text}</p>
           </div>
         </div>
         {leg('ala', false)}
         {leg('mow', true)}
         <div data-ch className="invisible absolute inset-x-0 bottom-0 pb-[9svh]">
           <div className="wrap">
-            <h2 className="display h2 max-w-[11em]">{t.both.title}</h2>
-            <p className="mt-6 max-w-[25rem] text-[1.1rem] text-fog/85">{t.both.text}</p>
+            <h2 className="display h2 max-w-[9em]">{t.both.title}</h2>
+            <p className="mt-5 max-w-[24rem] text-[1.2rem] leading-[1.45]">{t.both.text}</p>
           </div>
         </div>
       </div>

@@ -9,7 +9,7 @@ await Promise.all([['poster', 1600, 900], ['poster-tall', 780, 1688], ['og', 120
   const p = await b.newPage({ viewport: { width: w, height: h } });
   await p.goto('http://127.0.0.1:4173/'); await p.waitForSelector('canvas[data-engine]', { timeout: 20000 });
   await p.addStyleTag({ content: name === 'og'
-    ? 'nav,header>div>div:last-child,[data-ch]>div>div{display:none!important} header .wrap{height:7rem} [data-ch] h1{font-size:76px!important}'
+    ? 'nav,header .wrap>div:last-child,[data-ch] .appear{display:none!important} header .wrap{height:9.5rem} header svg{height:6rem!important} [data-ch] h1{font-size:84px!important}'
     : 'header,main{visibility:hidden!important} main *{visibility:hidden!important}' });
   await p.waitForFunction(() => getComputedStyle(document.querySelector('picture img')).opacity === '0', null, { timeout: 40000 }); await p.waitForTimeout(2500);
   await p.screenshot({ path: `${out}/${name}.png` });

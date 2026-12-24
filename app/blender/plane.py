@@ -1,126 +1,157 @@
-"""Models a twin-engine wide-body freighter in the TOP SAULE livery and exports it for the site.
-   Nose looks along -Y in Blender, which is +Z in glTF. Units are metres, scaled down on export."""
-import bpy, bmesh, math, sys
+"""Builds the freighter from shape.py and the painted textures, bakes contact shadows, exports a GLB.
+   Nose looks along -Y in Blender (+Z in glTF)."""
+import bpy, bmesh, math, sys, os
+import numpy as np
 from mathutils import Vector
-livery, out_glb = sys.argv[-2:]
-
-bpy.ops.wm.read_factory_settings(use_empty=True)
-
-def mat(name, color, rough=.4, metal=0.0, emit=None):
-    m = bpy.data.materials.new(name); m.use_nodes = True
-    b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = (*color, 1); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
-    if emit: b.inputs['Emission Color'].default_value = (*emit, 1); b.inputs['Emission Strength'].default_value = 1
-    return m
-HULL = mat('hull', (1, 1, 1), .28)
-n = HULL.node_tree; tex = n.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(livery)
-n.links.new(tex.outputs['Color'], n.nodes['Principled BSDF'].inputs['Base Color'])
-WING = mat('wing', (.55, .59, .64), .35, .35)
-TEAL = mat('teal', (.012, .27, .215), .3)
-LIP = mat('lip', (.8, .82, .85), .18, .9)
-DARK = mat('dark', (.012, .015, .02), .5, .2)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import shape as sh
+tex, out_glb = sys.argv[-2:]
+bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; col = sc.collection
 parts = []
 
-def add(name, bm, materials, smooth=True):
-    me = bpy.data.meshes.new(name); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
-    for m in materials: me.materials.append(m)
-    for p in me.polygons: p.use_smooth = smooth
-    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); parts.append(o); return o
+def mat(name, color=(1, 1, 1), rough=.35, metal=0., image=None, bump=None, k=1.):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = (*color, 1); p.inputs['Roughness'].default_value = rough; p.inputs['Metallic'].default_value = metal
+    if image:
+        t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{tex}/{image}'); nt.links.new(t.outputs[0], p.inputs['Base Color'])
+    if bump:
+        t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{tex}/{bump}'); t.image.colorspace_settings.name = 'Non-Color'
+        n = nt.nodes.new('ShaderNodeNormalMap'); n.inputs['Strength'].default_value = k; nt.links.new(t.outputs[0], n.inputs['Color']); nt.links.new(n.outputs[0], p.inputs['Normal'])
+    return m
+HULL = mat('hull', rough=.24, image='hull.png', bump='hull-n.png', k=.7); WING = mat('wing', rough=.36, metal=.25, image='wing.png', bump='wing-n.png', k=.8); FIN = mat('fin', rough=.24, image='fin.png')
+COWL = mat('cowl', (.88, .89, .91), .24); NAVY = mat('navy', (.004, .019, .062), .25); STEEL = mat('steel', (.80, .81, .83), .16, 1.); HOT = mat('hot', (.30, .27, .25), .38, 1.); DARK = mat('dark', (.012, .014, .018), .55); BLADE = mat('blade', (.10, .105, .115), .3, .9); SPIN = mat('spinner', (.02, .022, .026), .3); LIT = mat('white', (.9, .9, .9), .4)
 
-# ---------- hull: lofted rings, UV = (length, angle from the belly up the port side) ----------
-LEN = 67.0
-prof = [(0, .02, -.95), (.25, .55, -.93), (.7, 1.0, -.85), (1.4, 1.52, -.68), (2.3, 2.02, -.5), (3.4, 2.46, -.32), (4.8, 2.84, -.17), (6.6, 3.13, -.05), (9, 3.29, 0),
-        (12, 3.3, 0), (18, 3.3, 0), (24, 3.3, 0), (30, 3.3, 0), (36, 3.3, 0), (42, 3.3, 0), (46, 3.26, .04), (50, 3.06, .24), (54, 2.66, .62), (58, 2.1, 1.14), (62, 1.42, 1.74), (65, .82, 2.18), (66.6, .4, 2.42), (67, .06, 2.5)]
-SEG = 40
-bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
-rings = []
-for y, r, zc in prof:
-    ring = []
-    for i in range(SEG):
-        a = 2 * math.pi * i / SEG            # 0 = belly, pi/2 = port (+X when the nose looks along -Y), pi = roof
-        ring.append(bm.verts.new((r * math.sin(a), y - LEN / 2, zc - r * math.cos(a) * 1.02)))
-    rings.append(ring)
+def add(name, bm, materials, smooth=True, angle=None):
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    for m in materials: me.materials.append(m)
+    me.polygons.foreach_set('use_smooth', [smooth] * len(me.polygons))
+    if angle: me.set_sharp_from_angle(angle=math.radians(angle))
+    o = bpy.data.objects.new(name, me); col.objects.link(o); parts.append(o); return o
+
+Yof = lambda y: float(y) - sh.LEN / 2
+# ---------- hull ----------
+ys = np.concatenate([[0, .03, .08, .16], np.linspace(.3, 6.5, 34), np.linspace(7.4, 42, 26), np.linspace(43, 62, 34), [62.6, 63.1, 63.5, 63.75, 63.92, 64]])
+SEG = 96; bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); rings = []
+for y in ys:
+    w, hh, c = float(sh.half_width(y)), float(sh.half_height(y)), float(sh.centre(y))
+    rings.append([bm.verts.new((w * math.sin(2 * math.pi * i / SEG), Yof(y), c + hh * math.cos(2 * math.pi * i / SEG))) for i in range(SEG)])   # 0 = roof, then down the port side (+X)
 for j in range(len(rings) - 1):
     for i in range(SEG):
-        k = (i + 1) % SEG
-        f = bm.faces.new((rings[j][i], rings[j][k], rings[j + 1][k], rings[j + 1][i]))
-        us = [(prof[j][0], i), (prof[j][0], i + 1), (prof[j + 1][0], i + 1), (prof[j + 1][0], i)]
-        for lp, (yy, ii) in zip(f.loops, us): lp[uv].uv = (yy / LEN, 1 - ii / SEG)
+        k = (i + 1) % SEG; f = bm.faces.new((rings[j][i], rings[j][k], rings[j + 1][k], rings[j + 1][i]))
+        for lp, (yy, ii) in zip(f.loops, [(ys[j], i), (ys[j], i + 1), (ys[j + 1], i + 1), (ys[j + 1], i)]): lp[uv].uv = (yy / sh.LEN, 1 - ii / SEG)
 add('hull', bm, [HULL])
 
 # ---------- lifting surfaces ----------
-FOIL = [(1, 0), (.8, .045), (.55, .082), (.3, .1), (.12, .078), (.03, .042), (0, 0), (.03, -.03), (.12, -.045), (.3, -.05), (.55, -.036), (.8, -.016)]
-def surface(name, stations, material, vertical=False, mirror=True, thick=1.0, split=None):
-    for side in ((1, -1) if mirror else (1,)):
-        bm = bmesh.new(); rs = []
-        for st in stations:
-            s, le, chord, z, tk = st[:5]; cant = st[5] if len(st) > 5 else 0
-            ring = []
-            for c, t in FOIL:
-                t *= tk * thick * chord / .1 * .1 * 10 * .1
-                y = le + c * chord - LEN / 2
-                if vertical: v = (t * 1.0, y, s)
-                else: v = (side * (s - t * math.sin(cant)), y, z + t * math.cos(cant))
-                ring.append(bm.verts.new(v))
-            rs.append(ring)
-        for a, b in zip(rs, rs[1:]):
-            for i in range(len(FOIL)):
-                k = (i + 1) % len(FOIL); bm.faces.new((a[i], a[k], b[k], b[i]))
-        bm.faces.new(rs[-1]); bm.faces.new(rs[0])
-        o = add(f'{name}{side}', bm, [material] + ([split[1]] if split else []))
-        if split:
-            for p in o.data.polygons:
-                if abs(p.center.x) > split[0]: p.material_index = 1
-# (span, leading edge, chord, height, thickness, cant)
-surface('wing', [(0, 20.5, 13.6, -1.75, 1.25), (3.2, 22.4, 12.0, -1.55, 1.2), (10, 26.7, 8.3, -.95, 1.05), (17, 31.1, 6.1, -.3, .95), (24, 35.5, 4.3, .45, .9), (28.6, 38.4, 3.1, 1.02, .85),
-                 (29.7, 39.2, 2.7, 1.45, .8, .5), (30.4, 40.0, 2.2, 2.35, .75, 1.0), (30.9, 41.3, 1.35, 3.9, .7, 1.25), (31.05, 42.0, .8, 4.6, .6, 1.3)], WING, split=(29.2, TEAL))
-surface('tailplane', [(0, 55.6, 7.6, 1.75, .9), (4, 58.3, 5.7, 2.1, .85), (9.8, 62.2, 2.7, 2.75, .8), (10.2, 62.8, 1.9, 2.8, .7)], WING)
-surface('fin', [(1.6, 49.4, 13.2, 0, .85), (3.6, 53.2, 9.9, 0, .8), (8.5, 57.2, 7.2, 0, .8), (13.2, 61.0, 4.6, 0, .78), (13.7, 61.9, 3.4, 0, .6)], TEAL, vertical=True, mirror=False)
+def foil(n=22, camber=.018):
+    """Closed section, trailing edge to nose over the top and back underneath: (chord, height/thickness, camber, is upper)."""
+    x = (1 - np.cos(np.linspace(0, math.pi, n))) / 2; t = 5 * (.2969 * np.sqrt(x) - .126 * x - .3516 * x ** 2 + .2843 * x ** 3 - .1036 * x ** 4); c = 4 * camber * x * (1 - x) * (.6 + .8 * x)
+    up = [(a, b, d, True) for a, b, d in zip(x[::-1], t[::-1], c[::-1])]; lo = [(a, -b, d, False) for a, b, d in zip(x[1:-1], t[1:-1], c[1:-1])]; return up + lo
+FO = foil(); nf = len(FO)
+def surface(name, stations, materials, uvf, sides=(1, -1), vertical=False, tipmat=None):
+    """stations: (span, leading edge, chord, height, thickness, cant)"""
+    for side in sides:
+        bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); rs = []
+        for s, le, ch, z, tk, cant in stations:
+            r = []
+            for c, t, cb, _ in FO:
+                h = (t * tk + (0 if vertical else cb)) * ch; y = Yof(le + c * ch)
+                r.append(bm.verts.new((h, y, s) if vertical else (side * (s - h * math.sin(cant)), y, z + h * math.cos(cant))))
+            rs.append(r)
+        for j, (a, b) in enumerate(zip(rs, rs[1:])):
+            for i in range(nf):
+                k = (i + 1) % nf; f = bm.faces.new((a[i], a[k], b[k], b[i])); upper = i < nf // 2
+                for lp, (st, q) in zip(f.loops, [(stations[j], i), (stations[j], k), (stations[j + 1], k), (stations[j + 1], i)]): lp[uv].uv = uvf(st, 1.0 if q == 0 and not upper else FO[q][0], upper)
+                if tipmat and stations[j][5] > .12: f.material_index = 1
+        f = bm.faces.new(rs[-1]); f.material_index = 1 if tipmat else 0
+        add(f'{name}{side}', bm, materials, angle=50)
+wing_uv = lambda st, c, up: (min(st[0], sh.TIP) / sh.TIP, (1 - c * .5) if up else (.5 - c * .5))
+S1 = [(s, float(sh.wing_le(s)), float(sh.wing_chord(s)), float(sh.wing_z(s)), float(sh.wing_t(s)), 0.) for s in np.concatenate([np.linspace(0, 10, 12), np.linspace(11, 27.6, 18)])]
+s, le, ch, z = S1[-1][:4]; cant = 0                                             # blended winglet
+for i in range(1, 15):
+    cant = min(1.31, i * .155); step = .3 if i < 9 else .42; s += math.cos(cant) * step; z += math.sin(cant) * step; le += step * (.62 + .32 * min(1, i / 8)); ch *= .925 if i < 13 else .8; S1.append((s, le, ch, z, .085, cant))
+surface('wing', S1, [WING, NAVY], wing_uv, tipmat=True)
+tp = [(t * 9.9, 54.6 + t * 6.3, 6.1 - t * 3.75, 1.15 + t * 1.0, .10, 0.) for t in np.linspace(0, 1, 12)] + [(10.05, 61.15, 1.9, 2.17, .08, 0.), (10.12, 61.5, 1.2, 2.18, .06, 0.)]
+surface('tail', tp, [WING], lambda st, c, up: ((3.4 + st[0] * 1.55) / sh.TIP, (1 - c * .5) if up else (.5 - c * .5)))
+fz = [(1.9, 45.4, 14.4), (2.45, 47.2, 12.2), (3.0, 49.1, 10.0), (3.7, 50.55, 8.6)] + [(3.7 + t * 7.5, 50.55 + t * 6.35, 8.6 - t * 4.45) for t in np.linspace(.08, 1, 14)] + [(11.32, 57.25, 3.75), (11.4, 57.8, 2.9)]
+surface('fin', [(z, le, ch, 0, .105, 0.) for z, le, ch in fz], [FIN], lambda st, c, up: ((st[1] + c * st[2] - 48.2) / 13.2 if up else 1 - (st[1] + c * st[2] - 48.2) / 13.2 if False else (st[1] + c * st[2] - 48.2) / 13.2, (st[0] - 1.6) / 10.2), sides=(1,), vertical=True)
 
-# ---------- engines ----------
-def lathe(name, pts, cx, cy, cz, material, seg=32, mats=None):
-    bm = bmesh.new(); rs = []
-    for y, r in pts: rs.append([bm.verts.new((cx + r * math.sin(2 * math.pi * i / seg), cy + y - LEN / 2, cz + r * math.cos(2 * math.pi * i / seg))) for i in range(seg)])
+# wing root fairing and flap track fairings
+def pod(name, y0, y1, prof, m, n=26, seg=28, power=2.0):
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); rs = []
+    for t in np.linspace(0, 1, n):
+        cx, cz, rx, rz = prof(t); ring = []
+        for i in range(seg):
+            a = 2 * math.pi * i / seg; ca, sa = math.cos(a), math.sin(a); ring.append(bm.verts.new((cx + rx * math.copysign(abs(sa) ** (2 / power), sa), Yof(y0 + (y1 - y0) * t), cz + rz * math.copysign(abs(ca) ** (2 / power), ca))))
+        rs.append(ring)
     for a, b in zip(rs, rs[1:]):
         for i in range(seg): bm.faces.new((a[i], a[(i + 1) % seg], b[(i + 1) % seg], b[i]))
-    return add(name, bm, [material])
+    bm.faces.new(rs[0]); bm.faces.new(rs[-1]); return add(name, bm, [m])
+bell = lambda t, p=.42: max(1e-3, math.sin(math.pi * t ** .85)) ** p
+pod('fairing', 17.4, 37.2, lambda t: (0, -2.2, 3.3 * bell(t, .3), 1.22 * bell(t, .5)), mat('belly', (.004, .245, .235), .26), n=40, seg=48, power=2.6)
 for sx in (1, -1):
-    cx, cy, cz = sx * 9.6, 21.2, -3.55
-    lathe('lip', [(.55, 1.30), (.18, 1.36), (.02, 1.47), (.06, 1.60), (.4, 1.72)], cx, cy, cz, LIP)
-    lathe('cowl', [(.4, 1.72), (1.2, 1.80), (2.4, 1.80), (3.8, 1.66), (5.0, 1.42), (5.05, 1.34)], cx, cy, cz, HULL if False else WING)
-    lathe('duct', [(.55, 1.30), (1.3, 1.26)], cx, cy, cz, DARK)
-    lathe('fan', [(1.3, 1.26), (1.28, .36), (.95, .2), (.72, .02)], cx, cy, cz, DARK)
-    lathe('core', [(4.6, 1.3), (5.6, .82), (6.5, .52), (7.2, .06)], cx, cy, cz, LIP)
-    bm = bmesh.new(); vs = []
-    for (y, z, w) in [(1.6, 1.62, .1), (6.3, 1.15, .1), (8.2, 2.25, .12), (4.6, 2.75, .2)]:
-        vs.append((bm.verts.new((cx - w, cy + y - LEN / 2, cz + z)), bm.verts.new((cx + w, cy + y - LEN / 2, cz + z))))
-    for a, b in zip(vs, vs[1:] + vs[:1]): bm.faces.new((a[0], a[1], b[1], b[0]))
-    bm.faces.new([v[0] for v in vs]); bm.faces.new([v[1] for v in vs]); add('pylon', bm, [WING], False)
+    for x in (6.6, 13.2, 18.6, 23.0):
+        le, ch, z = float(sh.wing_le(x)), float(sh.wing_chord(x)), float(sh.wing_z(x)); k = .75 + .25 * ch / 8
+        pod('track', le + ch * .52, le + ch + 1.15 * k, lambda t: (sx * x, z - ch * .045 - .06 - .10 * t, .19 * k * bell(t, .55), .30 * k * bell(t, .55)), LIT, n=18, seg=14)
 
-# wing-to-body fairing
-bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=1)
-for v in bm.verts: v.co = Vector((v.co.x * 3.35, v.co.y * 10.5 + 28.5 - LEN / 2, v.co.z * 1.5 - 2.35))
-add('fairing', bm, [mat('belly', (.02, .025, .035), .4)])
+# ---------- engines ----------
+from scipy.interpolate import PchipInterpolator
+def lathe(name, pts, c, m, seg=56, dense=None):
+    p = np.array(pts, float); d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+    if dense: q = np.linspace(0, d[-1], dense); p = np.stack([PchipInterpolator(d, p[:, 0])(q), PchipInterpolator(d, p[:, 1])(q)], 1)
+    bm = bmesh.new(); rs = [[bm.verts.new((c[0] + r * math.sin(2 * math.pi * i / seg), Yof(c[1] + y), c[2] + r * math.cos(2 * math.pi * i / seg))) for i in range(seg)] for y, r in p]
+    for a, b in zip(rs, rs[1:]):
+        for i in range(seg): bm.faces.new((a[i], a[(i + 1) % seg], b[(i + 1) % seg], b[i]))
+    return add(name, bm, [m], angle=60)
+for sx in (1, -1):
+    c = (sx * sh.ENGINE_X, float(sh.wing_le(sh.ENGINE_X)) - 4.35, float(sh.wing_z(sh.ENGINE_X)) - 2.08)
+    lathe('lip', [(.62, 1.36), (.30, 1.385), (.08, 1.45), (0, 1.54), (.05, 1.63), (.22, 1.72), (.48, 1.78)], c, STEEL, dense=22)
+    lathe('cowl', [(.48, 1.78), (1.1, 1.855), (2.0, 1.88), (3.0, 1.84), (4.0, 1.70), (4.75, 1.50)], c, COWL, dense=20)
+    lathe('band', [(3.9, 1.725), (4.32, 1.625), (4.78, 1.497)], c, NAVY, dense=6)
+    lathe('duct', [(.62, 1.36), (1.0, 1.35), (1.55, 1.36)], c, DARK, dense=6); lathe('duct2', [(4.75, 1.50), (4.72, 1.44), (3.6, 1.42)], c, DARK, dense=6); lathe('back', [(1.62, 1.36), (1.62, .1)], c, DARK)
+    lathe('core', [(3.6, 1.12), (4.6, 1.10), (5.4, .92), (6.05, .72), (6.0, .66)], c, HOT, dense=16); lathe('plug', [(5.6, .52), (6.2, .46), (6.9, .22), (7.25, .03)], c, HOT, dense=12)
+    lathe('spinner', [(.72, .02), (.80, .12), (1.0, .27), (1.28, .39), (1.4, .42)], c, SPIN, seg=32, dense=10)
+    bm = bmesh.new()                                                            # twisted fan blades
+    for b in range(22):
+        a0 = 2 * math.pi * b / 22; grid = []
+        for i in range(6):
+            r = .40 + .955 * i / 5; tw = math.radians(24 + 38 * i / 5); chd = .30 + .12 * math.sin(math.pi * i / 5 * .8)
+            grid.append([bm.verts.new((c[0] + r * math.sin(a0 + q * chd * math.sin(tw) / r), Yof(c[1] + 1.22 + q * chd * math.cos(tw) + .05 * i / 5), c[2] + r * math.cos(a0 + q * chd * math.sin(tw) / r))) for q in (-.5, 0, .5)])
+        for a, b2 in zip(grid, grid[1:]):
+            for q in (0, 1): bm.faces.new((a[q], a[q + 1], b2[q + 1], b2[q]))
+    o = add('blades', bm, [BLADE]); BLADE.use_backface_culling = False
+    bm = bmesh.new(); vs = []                                                   # the white comma on the spinner
+    for t in np.linspace(0, 1, 14):
+        y = .80 + .42 * t; r = float(PchipInterpolator([.72, .80, 1.0, 1.28, 1.4], [.02, .12, .27, .39, .42])(y)) + .006; a = 2.2 + 3.4 * t; w_ = .055 * math.sin(math.pi * min(1, t + .12)) + .012
+        vs.append([bm.verts.new((c[0] + r * math.sin(a + q * w_ / r), Yof(c[1] + y - abs(q) * 0), c[2] + r * math.cos(a + q * w_ / r))) for q in (-1, 1)])
+    for a, b in zip(vs, vs[1:]): bm.faces.new((a[0], a[1], b[1], b[0]))
+    add('comma', bm, [LIT])
+    bm = bmesh.new(); rs = []                                                   # pylon: thin lens section lofted to the wing
+    le = float(sh.wing_le(sh.ENGINE_X)); wz = float(sh.wing_z(sh.ENGINE_X)); chw = float(sh.wing_chord(sh.ENGINE_X))
+    for t in np.linspace(0, 1, 9):
+        y0 = c[1] + 1.2 + (le + .15 - c[1] - 1.2) * t ** .8; y1 = c[1] + 5.9 + (le + chw * .62 - c[1] - 5.9) * t; zz = c[2] + 1.55 + (wz + .02 - c[2] - 1.55) * t; ring = []
+        for q in np.linspace(0, 2 * math.pi, 20, endpoint=False): u = (1 - math.cos(q)) / 2; ring.append(bm.verts.new((c[0] + .21 * math.sin(q) * (1.15 - u * .5), Yof(y0 + (y1 - y0) * u), zz + (.12 * (1 - t) * math.sin(math.pi * u)))))
+        rs.append(ring)
+    for a, b in zip(rs, rs[1:]):
+        for i in range(20): bm.faces.new((a[i], a[(i + 1) % 20], b[(i + 1) % 20], b[i]))
+    add('pylon', bm, [COWL], angle=70)
 
+# aerials and beacons
+for y, zt, h, ch in ((9.5, 1, .42, .55), (18, 1, .5, .6), (37, 1, .36, .5), (11, -1, .4, .5), (40, -1, .4, .5)):
+    b0 = float(sh.top(y) if zt > 0 else sh.bottom(y)); bm = bmesh.new(); a = [bm.verts.new((sx * .035, Yof(y + o), b0 - .05 * zt)) for sx, o in ((0, 0), (1, ch * .4), (0, ch), (-1, ch * .4))]; b = [bm.verts.new((sx * .02, Yof(y + .22 + o * .55), b0 + h * zt)) for sx, o in ((0, 0), (1, ch * .4), (0, ch), (-1, ch * .4))]
+    for i in range(4): bm.faces.new((a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]))
+    bm.faces.new(b); add('aerial', bm, [LIT], False)
+
+# ---------- contact shadows into vertex colours ----------
+sc.render.engine = 'CYCLES'; sc.cycles.samples = 48; sc.cycles.device = 'CPU'; sc.world = bpy.data.worlds.new('w'); sc.world.light_settings.distance = 5.5
 bpy.ops.object.select_all(action='DESELECT')
-for o in parts: o.select_set(True)
-bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join()
-plane = bpy.context.object; plane.name = 'plane'
-bpy.ops.object.modifier_add(type='EDGE_SPLIT') if False else None
-plane.scale = (1 / LEN,) * 3; bpy.ops.object.transform_apply(scale=True)
-print('TRIS', sum(len(p.vertices) - 2 for p in plane.data.polygons))
-bpy.ops.export_scene.gltf(filepath=out_glb, export_format='GLB', export_image_format='WEBP', export_image_quality=82, use_selection=True)
+for o in parts:
+    if not o.data.uv_layers: o.data.uv_layers.new(name='UVMap')
+    a = o.data.color_attributes.new('Color', 'BYTE_COLOR', 'POINT'); o.data.color_attributes.active_color = a; o.select_set(True)
+bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join(); plane = bpy.context.object; plane.name = 'plane'
+sc.render.bake.target = 'VERTEX_COLORS'; bpy.ops.object.bake(type='AO')
+ca = plane.data.color_attributes['Color']; v = np.zeros(len(ca.data) * 4, 'float32'); ca.data.foreach_get('color', v); v = v.reshape(-1, 4); print('AO range', v[:, 0].min().round(2), v[:, 0].mean().round(2))
+v[:, :3] = np.clip(v[:, :3] ** .9 * .92 + .08, 0, 1); ca.data.foreach_set('color', v.ravel())
+plane.scale = (1 / sh.LEN,) * 3; bpy.ops.object.transform_apply(scale=True)
+print('TRIS', sum(len(p.vertices) - 2 for p in plane.data.polygons), 'VERTS', len(plane.data.vertices))
 bpy.ops.wm.save_as_mainfile(filepath=out_glb.replace('.glb', '.blend'))
-
-# ---------- check render ----------
-sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.cycles.use_denoising = True
-sc.render.resolution_x, sc.render.resolution_y = 1100, 620; sc.view_settings.view_transform = 'AgX'
-w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.05, .08, .13, 1)
-def area(loc, size, e, col):
-    l = bpy.data.lights.new('a', 'AREA'); l.energy = e; l.size = size; l.color = col; o = bpy.data.objects.new('a', l); o.location = loc
-    o.rotation_euler = (-Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
-area((1.2, -1, 1.4), 1.2, 40, (.9, .95, 1)); area((-1.4, .9, .5), .8, 40, (1, .72, .42)); area((0, 0, -1.5), 2, 8, (.4, .7, .9))
-cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 50
-for i, loc in enumerate([(1.15, -.95, .32), (-1.25, -.5, .25), (.75, 1.25, .5)]):
-    cam.location = loc; cam.rotation_euler = (Vector((0, 0, 0)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
-    sc.render.filepath = out_glb.replace('.glb', f'-{i}.png'); bpy.ops.render.render(write_still=True)
+bpy.ops.export_scene.gltf(filepath=out_glb, export_format='GLB', export_image_format='WEBP', export_image_quality=88, use_selection=True, export_vertex_color='ACTIVE')

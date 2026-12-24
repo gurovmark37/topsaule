@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 const { render } = await import(new URL('../.ssr/entry-server.js', import.meta.url));
 const file = new URL('../dist/index.html', import.meta.url);
-const font = readdirSync(new URL('../dist/assets/', import.meta.url)).filter((f) => /roboto-flex-(latin|cyrillic)-wdth-normal.*woff2$/.test(f));
+const font = readdirSync(new URL('../dist/assets/', import.meta.url)).filter((f) => /fira-.*woff2$/.test(f));
 let html = readFileSync(file, 'utf8').replace('<!--app-->', render().replaceAll('"/assets/', '"./assets/'));
 html = html.replace('</title>', `</title>\n${font.map((f) => `  <link rel="preload" as="font" type="font/woff2" href="./assets/${f}" crossorigin>`).join('\n')}`);
 writeFileSync(file, html);

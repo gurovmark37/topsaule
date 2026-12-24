@@ -22,5 +22,5 @@ export function message(c: Cargo, lang: Lang) {
   if (r.actual) rows.push(`${m.total}: ${fmt(r.actual)} ${t.calc.kg}`);
   if (r.volume) rows.push(`${m.volume}: ${fmt(r.volume, 3)} ${t.calc.m3}`);
   rows.push(`${m.estimate} $${fmt(r.cost)}`);
-  return `${m.hello}\n\n${rows.join('\n')}`;
+  return `${m.hello}\n\n${rows.join('\n')}`.replaceAll('\u2060', '');
 }
