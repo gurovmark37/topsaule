@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { waLink } from '../config';
 import { useLang } from '../lang';
-import { onScroll } from '../lib/scroll';
 import { Icon, Logo, ext } from './bits';
 
 function LangSwitch() {
@@ -25,8 +24,9 @@ export function Header() {
   const links = [['#terms', t.nav.routes], ['#process', t.nav.process], ['#calc', t.nav.calc], ['#faq', t.nav.faq], ['#contacts', t.nav.contacts]] as const;
 
   useEffect(() => {
-    const s = document.getElementById('story')!, f = document.getElementById('contacts')!;
-    return onScroll(() => setSolid(scrollY > s.offsetHeight - 80 && scrollY < f.offsetTop - 80));
+    // over a film the bar is clear, over text it is solid; the browser reports the change itself, nothing runs while scrolling
+    const under = new Set<Element>(), io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) under.add(e.target); else under.delete(e.target); setSolid(!under.size); }, { rootMargin: '-60px 0px -94% 0px' });
+    document.querySelectorAll('[data-film]').forEach((el) => io.observe(el)); return () => io.disconnect();
   }, []);
   useEffect(() => {
     if (!open) return;
@@ -40,7 +40,7 @@ export function Header() {
   return (
     <>
       <a href="#terms" className="fixed left-4 top-3 z-[70] -translate-y-20 rounded-lg bg-fog px-5 py-3 text-ink focus:translate-y-0">{t.nav.skip}</a>
-      <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid && !open ? 'bg-ink/90' : ''}`}>
+      <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid && !open ? 'bg-ink/95 shadow-[inset_0_-1px_0_rgb(255_255_255/.08)]' : ''}`}>
         <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-linear-to-b from-ink/70 to-transparent transition-opacity duration-300 ${solid ? 'opacity-0' : ''}`} />
         <div className="wrap flex h-[4.75rem] items-center gap-4 max-[359px]:gap-2">
           <a href="#story" aria-label="TOP SAULE" className="relative flex items-center gap-2.5" onClick={() => setOpen(false)}>

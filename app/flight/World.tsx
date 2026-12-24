@@ -24,7 +24,7 @@ const EURASIA = new THREE.Vector4(0.52222, 0.51123, 0.9165, 0.93359);
 const small = false, calm = false;
 
 /** Everything the scene needs per frame, written once by <Director/> and read by the rest. */
-const live = { uA: 0.03, uB: 0.16, sun: new THREE.Vector3(0, 0, 1), scaleA: 1, scaleB: 1, labels: 0, time: 0, plane: newFrame(), lead: 'B' as 'A' | 'B' };
+const live = { uA: 0.03, uB: 0.16, sun: new THREE.Vector3(0, 0, 1), scaleA: 1, scaleB: 1, labels: 0, time: 0, roll: 0, plane: newFrame(), lead: 'B' as 'A' | 'B' };
 
 // ------------------------------------------------------------------ timeline
 const uB = (s: number) => lerp(0.15, 0.27, smooth(0, 0.6, s)) + lerp(0, 0.7, smooth(0.62, 0.92, s));
@@ -50,11 +50,14 @@ function Director() {
   }, [st]);
 
   useFrame(() => {
-    live.time = 6 + (flight.scene === 'finale' ? 20 + flight.finale * 4 : flight.story * 16);
-    st.s = flight.story; st.f = flight.finale; st.px = 0; st.py = 0;
+    const CL = flight.scene !== 'story' && flight.scene !== 'finale', turn = (flight.clip / flight.loop) * Math.PI * 2;
+    live.time = CL ? flight.clip : 6 + (flight.scene === 'finale' ? 20 + flight.finale * 4 : flight.story * 16);
+    live.roll = CL ? turn : live.time * 0.5;
+    if (CL) { st.s = 0; }
+    st.s = CL ? 0 : flight.story; st.f = flight.finale; st.px = 0; st.py = 0;
     const tall = size.width / size.height < 0.85;
     const { fr, a, b, s: S } = { ...st, s: st.s };
-    const drift = Math.sin(live.time * 0.22), drift2 = Math.cos(live.time * 0.17);
+    const drift = CL ? Math.sin(turn) * 1.6 : Math.sin(live.time * 0.22), drift2 = CL ? Math.cos(turn) * 1.4 : Math.cos(live.time * 0.17);
 
     const make = (n: number, o: Shot) => {
       o.up.set(0, 1, 0); o.sx = 0; o.sy = 0;
@@ -84,15 +87,27 @@ function Director() {
         o.pos.copy(o.at).normalize().multiplyScalar(lerp(23, 25, t) * (tall ? 1.36 : 1)); o.pos.y -= tall ? 7.5 : 5.5; if (tall) o.at.addScaledVector(PLACES.mow, 0.12);
         o.fov = tall ? 60 : 36; o.sx = tall ? 0.06 : -0.12; o.sy = tall ? 0.1 : -0.05;
       } else { // finale: arriving in Almaty with the dawn
-        ROUTES.ala.frame(0.8, fr);
+        ROUTES.ala.frame(flight.scene === 'dawn' ? live.uA : 0.8, fr);
         o.pos.copy(fr.p).addScaledVector(fr.t, 2.7).addScaledVector(fr.s, 0.75 + drift * 0.05).addScaledVector(fr.u, 0.98);
         o.at.copy(fr.p).addScaledVector(fr.t, -1).addScaledVector(fr.u, lerp(-0.5, -0.38, st.f)); o.up.copy(fr.u);
         o.fov = tall ? 58 : 40; o.sx = tall ? 0 : -0.14; o.sy = tall ? 0.35 : 0.2;
       }
     };
 
+    const o_ = (o: Shot, f: Frame, side: number, orbit: number, dist: number, high: number) => { o.pos.copy(f.p).addScaledVector(f.t, Math.cos(orbit) * dist).addScaledVector(f.s, side * -Math.sin(orbit) * dist).addScaledVector(f.u, high); o.at.copy(f.p).addScaledVector(f.u, -0.04); o.up.copy(f.u); };
     let mix = 0;
-    if (flight.scene === 'finale') {
+    if (CL) { // clips: the aircraft holds its place in the picture, the Earth moves underneath
+      const c = flight.clip, sc = flight.scene; live.labels = 0;
+      live.lead = sc === 'ala' || sc === 'dawn' ? 'A' : 'B'; live.scaleA = live.lead === 'A' ? 1 : 0; live.scaleB = 1 - live.scaleA;
+      live.uB = sc === 'hero' ? 0.15 + c * 0.0034 : 0.66 + c * 0.0036; live.uA = sc === 'dawn' ? 0.76 + c * 0.003 : 0.66 + c * 0.005;
+      live.sun.copy(st.sunStory);
+      if (sc === 'hero') make(0, a);
+      else if (sc === 'dawn') { st.f = 1; make(5, a); ROUTES.ala.frame(0.8, fr); sunBehind(live.sun, fr, tall ? -0.05 : 0, tall ? -0.02 : -0.17); }
+      else {
+        const A = sc === 'ala', side = A ? 1 : -1, orbit = A ? -1.62 : -1.42, dist = 1.72; (A ? ROUTES.ala : ROUTES.mow).frame(A ? live.uA : live.uB, fr);
+        o_(a, fr, side, orbit + drift * 0.012, dist, 0.66 + drift2 * 0.012); a.fov = tall ? 60 : 37; a.sx = tall ? 0 : side * -0.17; a.sy = tall ? 0.16 : 0.13;
+      }
+    } else if (flight.scene === 'finale') {
       live.uA = lerp(0.72, 0.8, st.f); live.uB = 0.3; live.lead = 'A'; live.scaleA = 1; live.scaleB = 0; live.labels = 0;
       make(5, a);
       ROUTES.ala.frame(0.8, fr);
@@ -232,7 +247,7 @@ function Aircraft({ route, which }: { route: Route; which: 'A' | 'B' }) {
     if (which === live.lead) { live.plane.p.copy(st.f.p); live.plane.t.copy(st.f.t); live.plane.u.copy(st.f.u); live.plane.s.copy(st.f.s); }
     st.m.makeBasis(st.f.s.clone().negate(), st.f.u, st.f.t);
     g.position.copy(st.f.p); g.quaternion.setFromRotationMatrix(st.m);
-    g.rotateZ(Math.sin(live.time * 0.5 + (which === 'A' ? 0 : 2)) * 0.035); g.rotateX(Math.sin(live.time * 0.37) * 0.012);
+    g.rotateZ(Math.sin(live.roll + (which === 'A' ? 0 : 2)) * 0.03); g.rotateX(Math.sin(live.roll + 1) * 0.01);
     g.scale.setScalar(PLANE * Math.max(k, 0.001));
     if (strobe.current) strobe.current.visible = false;
   });

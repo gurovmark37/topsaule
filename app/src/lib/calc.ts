@@ -3,7 +3,8 @@ import { DICT, type Lang } from '../i18n';
 
 export interface Cargo { route: RouteKey; weight: string; l: string; w: string; h: string; qty: number; desc: string }
 export const num = (s: string) => { const v = parseFloat(s.replace(',', '.')); return Number.isFinite(v) && v > 0 ? v : 0; };
-export const fmt = (n: number, max = 2) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: max }).format(n);
+const formats = [0, 1, 2, 3].map((max) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: max }));
+export const fmt = (n: number, max = 2) => formats[max].format(n);
 
 export function quote(c: Cargo) {
   const kg = num(c.weight), l = num(c.l), w = num(c.w), h = num(c.h), q = Math.max(1, Math.round(c.qty) || 1);

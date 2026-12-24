@@ -1,5 +1,5 @@
 import { useEffect, useRef, type AnchorHTMLAttributes, type ReactNode } from 'react';
-import { reduced } from '../lib/scroll';
+import { reduced } from '../lib/clips';
 import { LOGO } from '../logo';
 
 const paths: Record<string, ReactNode> = {
@@ -23,40 +23,17 @@ export function Logo({ className = '' }: { className?: string }) {
   );
 }
 
-/** A link that leans towards the cursor. Only for a real mouse, never for touch or reduced motion. */
-export function Magnetic({ children, className = '', ...a }: AnchorHTMLAttributes<HTMLAnchorElement>) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    let r: DOMRect | null = null;
-    const move = (e: PointerEvent) => { r ??= el.getBoundingClientRect(); el.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * 0.16).toFixed(1)}px, ${((e.clientY - r.top - r.height / 2) * 0.22).toFixed(1)}px)`; };
-    const leave = () => { r = null; el.style.transform = ''; };
-    el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave);
-    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); leave(); };
-  }, []);
-  return <a ref={ref} className={`btn ${className}`} {...a}>{children}</a>;
-}
+export const Btn = ({ children, className = '', ...a }: AnchorHTMLAttributes<HTMLAnchorElement>) => <a className={`btn ${className}`} {...a}>{children}</a>;
 export const ext = { target: '_blank', rel: 'noopener' } as const;
 
-/** Words behind a mask, revealed when the block scrolls in. The text is fully visible without JavaScript. */
-export function Reveal({ text, as: Tag = 'h2', className = '' }: { text: string | readonly string[]; as?: 'h2' | 'p' | 'h1'; className?: string }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  const lines = Array.isArray(text) ? (text as string[]) : [text as string];
-  const key = lines.join('|');
+/** A block that comes up once when it is scrolled to. Without JavaScript it is simply there. */
+export function Rise({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = ref.current; if (!el || reduced() || el.getBoundingClientRect().top < innerHeight) return;
+    const el = ref.current!; if (reduced() || el.getBoundingClientRect().top < innerHeight) return;
     el.classList.add('wait');
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.remove('wait'); io.disconnect(); } }, { rootMargin: '0px 0px -12% 0px' }); io.observe(el);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.replace('wait', 'come'); io.disconnect(); } }, { rootMargin: '0px 0px -8% 0px' }); io.observe(el);
     return () => { io.disconnect(); el.classList.remove('wait'); };
-  }, [key]);
-  return (
-    <Tag ref={ref as never} className={`words ${className}`}>
-      {lines.map((line, i) => (
-        <span key={i} className={lines.length > 1 ? 'block' : undefined}>
-          {line.split(' ').map((w, j, all) => (<span key={j}><span className="mask"><span className="w" style={{ transitionDelay: `${(i * 3 + j) * 45}ms` }}>{w}</span></span>{j < all.length - 1 || i < lines.length - 1 ? ' ' : ''}</span>))}
-        </span>
-      ))}
-    </Tag>
-  );
+  }, []);
+  return <div ref={ref} className={className}>{children}</div>;
 }
