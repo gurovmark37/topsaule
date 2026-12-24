@@ -17,17 +17,21 @@ npm run publish:root
 Потом закоммитьте изменения в ветку `main`, сайт обновится сам.
 
 ## Из чего собран
-React, TypeScript, Tailwind CSS, Three.js (React Three Fiber), GSAP ScrollTrigger, Lenis, Motion, Vite.
+React, TypeScript, Tailwind CSS, Three.js (только коробка в калькуляторе), Vite.
 
-- `app/src/three/World.tsx` — полёт над Землёй: камера, маршруты, самолёт, солнце
-- `app/src/three/BoxLab.tsx` — 3D-коробка в калькуляторе
+Полёт, рассвет и погрузка — это заранее просчитанные кадры, а не живое 3D. Поэтому сайт идёт плавно даже на слабых телефонах.
+
+- `app/src/lib/reel.ts` — листает кадры по прокрутке, `app/src/lib/scroll.ts` — следит за прокруткой
+- `app/src/three/BoxLab.tsx` — 3D-коробка в калькуляторе, рисуется только при изменениях
+- `app/flight/` — сцена полёта над Землёй, из которой сняты кадры. Как переснять:
+  `npx vite --port 4190`, затем `scripts/flight-frames.mjs` и `scripts/pack-flight.py`
 - `app/blender/` — всё, что сделано в Blender и на Python:
   - `logo.py` — логотип, перерисованный с поста компании
   - `shape.py`, `livery.py`, `plane.py` — самолёт: форма, раскраска, модель
   - `packaging.py` — картон, скотч и накладные; `cargo.py` — сцена погрузки на перроне
-- `app/scripts/` — подготовка кадров, стоп-кадры, предварительная отрисовка страницы, копирование сборки в корень
+- `app/scripts/` — подготовка кадров, предварительная отрисовка страницы, копирование сборки в корень
 
-Шрифты: Fira Sans и Fira Sans Condensed (SIL Open Font License), оставлены только нужные буквы, включая казахские.
+Шрифт: Inter (SIL Open Font License), оставлены только нужные буквы, включая казахские.
 Карты Земли: [Solar System Scope](https://www.solarsystemscope.com/textures/), лицензия CC BY 4.0. Ссылка на авторов стоит внизу сайта, её нужно сохранить.
 
 ## Свой домен

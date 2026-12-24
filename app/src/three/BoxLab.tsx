@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -13,6 +13,7 @@ import type { RouteKey } from '../config';
 
 export interface Dims { l: number; w: number; h: number; q: number }
 const MAX = 64;
+const phone = typeof window !== 'undefined' && window.innerWidth < 900;
 const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The most compact stack for q cartons of this shape. */
@@ -31,7 +32,7 @@ class CartonGeometry extends THREE.BufferGeometry {
   private face: Uint8Array;
   constructor() {
     super();
-    const g = new RoundedBoxGeometry(1, 1, 1, 3, 0.1).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal, c = p.count;
+    const g = new RoundedBoxGeometry(1, 1, 1, 2, 0.1).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal, c = p.count;
     this.side = new Float32Array(c * 3); this.face = new Uint8Array(c);
     for (let i = 0; i < c * 3; i++) this.side[i] = Math.sign((p.array as Float32Array)[i]) || 1;
     for (let i = 0; i < c; i += 3) { // which wall the triangle belongs to decides how the board is laid on it
@@ -69,38 +70,39 @@ class Decals extends THREE.BufferGeometry {
 
 function Stack({ dims, route, labels }: { dims: Dims; route: RouteKey; labels: React.RefObject<HTMLElement | null>[] }) {
   const refs = useRef<(THREE.InstancedMesh | null)[]>([]), spin = useRef<THREE.Group>(null), lines = useRef<THREE.LineSegments>(null);
-  const { gl, size, scene } = useThree();
+  const { gl, size, scene, invalidate } = useThree();
   const [card, cardN, tape, ala, mow, marks] = useLoader(THREE.TextureLoader, [cardUrl, cardNormalUrl, tapeUrl, alaUrl, mowUrl, marksUrl]);
-  const st = useMemo(() => ({ l: 60, w: 40, h: 40, k: 0.02, key: '', yaw: -0.58, vy: 0, drag: false, x: 0, t: 0, m: new THREE.Matrix4(), p: new THREE.Vector3(), s: new THREE.Vector3(), id: new THREE.Quaternion(), v: new THREE.Vector3(), drop: new Float32Array(MAX) }), []);
+  const st = useMemo(() => ({ l: 60, w: 40, h: 40, k: 0.02, key: '', yaw: -0.58, vy: 0, drag: false, x: 0, m: new THREE.Matrix4(), p: new THREE.Vector3(), s: new THREE.Vector3(), id: new THREE.Quaternion(), v: new THREE.Vector3(), drop: new Float32Array(MAX) }), []);
   const geo = useMemo(() => ({ box: new CartonGeometry(), tape: new Decals(3), label: new Decals(2), marks: new Decals(1), line: new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(18 * 3), 3)) }), []);
   const mats = useMemo(() => {
     for (const t of [card, tape, ala, mow, marks]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 12; }
     for (const t of [card, cardN]) t.wrapS = t.wrapT = THREE.RepeatWrapping; tape.wrapS = THREE.RepeatWrapping; cardN.anisotropy = 8;
     const stick = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
     return {
-      box: new THREE.MeshStandardMaterial({ map: card, color: '#ead9c4', normalMap: cardN, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.88, envMapIntensity: 0.55 }),
-      tape: new THREE.MeshPhysicalMaterial({ map: tape, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.18, envMapIntensity: 0.7, ...stick }),
+      box: new THREE.MeshStandardMaterial({ map: card, color: '#ead9c4', ...(phone ? {} : { normalMap: cardN, normalScale: new THREE.Vector2(0.5, 0.5) }), roughness: 0.88, envMapIntensity: 0.55 }),
+      tape: new THREE.MeshStandardMaterial({ map: tape, roughness: 0.3, envMapIntensity: 0.8, ...stick }),
       label: new THREE.MeshStandardMaterial({ map: ala, roughness: 0.5, envMapIntensity: 0.55, ...stick }),
       marks: new THREE.MeshStandardMaterial({ map: marks, transparent: true, roughness: 0.9, envMapIntensity: 0.4, ...stick }),
     };
   }, [card, cardN, tape, ala, mow, marks]);
-  useEffect(() => { mats.label.map = route === 'mow' ? mow : ala; mats.label.needsUpdate = true; }, [route, mats, ala, mow]);
+  useEffect(() => { mats.label.map = route === 'mow' ? mow : ala; mats.label.needsUpdate = true; invalidate(); }, [route, mats, ala, mow, invalidate]);
+  useEffect(() => { invalidate(); }, [dims.l, dims.w, dims.h, dims.q, size, invalidate]);
   useEffect(() => { const p = new THREE.PMREMGenerator(gl), e = p.fromScene(new RoomEnvironment(), 0.03); scene.environment = e.texture; scene.environmentIntensity = 0.42; return () => { e.dispose(); p.dispose(); }; }, [gl, scene]);
   const floor = useMemo(() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!, g = x.createRadialGradient(128, 128, 10, 128, 128, 127); g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#8c8c8c'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); }, []);
 
   useEffect(() => {
     const el = gl.domElement.parentElement!.parentElement!;
     const down = (e: PointerEvent) => { st.drag = true; st.x = e.clientX; };
-    const move = (e: PointerEvent) => { if (!st.drag) return; const d = e.clientX - st.x; st.x = e.clientX; st.yaw += d * 0.008; st.vy = d * 0.008; };
+    const move = (e: PointerEvent) => { if (!st.drag) return; const d = e.clientX - st.x; st.x = e.clientX; st.yaw += d * 0.008; st.vy = d * 0.008; invalidate(); };
     const up = () => { st.drag = false; };
     el.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
     return () => { el.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
-  }, [gl, st]);
+  }, [gl, st, invalidate]);
 
   useFrame(({ camera }, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05), e = calm ? 1 : 1 - Math.exp(-dt * 8), G = spin.current; if (!G || !lines.current || refs.current.some((r) => !r)) return;
     const D = { l: Math.max(dims.l, 1), w: Math.max(dims.w, 1), h: Math.max(dims.h, 1), q: Math.min(dims.q, MAX) };
-    st.l += (D.l - st.l) * e; st.w += (D.w - st.w) * e; st.h += (D.h - st.h) * e; st.t += dt;
+    st.l += (D.l - st.l) * e; st.w += (D.w - st.w) * e; st.h += (D.h - st.h) * e; 
     const { q } = D, [nx, ny, nz] = pack(D), tall = size.width < size.height * 1.05;
     // small parcels stay visibly smaller than big ones, everything stays in frame
     const wide = Math.hypot(nx * st.l, nz * st.w), extent = Math.max(wide * (tall ? 1.12 : 0.86), ny * st.h * 1.12), k = (3.05 * Math.pow(Math.min(1, extent / 190), 0.32)) / extent;
@@ -120,15 +122,20 @@ function Stack({ dims, route, labels }: { dims: Dims; route: RouteKey; labels: R
       const mw = Math.min(26 * u, l * 0.36, h * 0.7) / 2, mh = (mw * 300) / 840; geo.marks.quad(0, [l / 2 - mw - Math.min(5 * u, l * 0.07), -h / 2 + mh + Math.min(4 * u, h * 0.09), w / 2 + eps], [mw, 0, 0], [0, mh, 0]);
     }
     if (!st.drag) { st.vy *= Math.exp(-dt * 3); st.yaw += st.vy; }
-    G.rotation.y = st.yaw + (calm ? 0 : Math.sin(st.t * 0.35) * 0.09);
+    G.rotation.y = st.yaw;
     G.position.y += (-Math.min(1.25, (ny * H) / 2 + 0.06) - G.position.y) * e;
+    let count = q; // cartons on their way out are still drawn, the rest cost nothing
     for (let i = 0; i < MAX; i++) {
-      const want = i < q ? 1 : 0; st.drop[i] += (want - st.drop[i]) * (calm ? 1 : 1 - Math.exp(-dt * (want ? 7 : 14)));
+      const want = i < q ? 1 : 0; st.drop[i] += (want - st.drop[i]) * (calm ? 1 : 1 - Math.exp(-dt * (want ? 9 : 14))); if (Math.abs(want - st.drop[i]) < 0.004) st.drop[i] = want; if (st.drop[i] > 0.02) count = Math.max(count, i + 1);
       const a = st.drop[i], iy = Math.floor(i / (nx * nz)), j = i % (nx * nz), ix = j % nx, iz = nz - 1 - Math.floor(j / nx);
       st.p.set(-X + (ix + 0.5) * L, (iy + 0.5) * H + (1 - a) * 1.6, -Z + (iz + 0.5) * W); st.s.setScalar(a < 0.02 ? 0.0001 : Math.min(1, 0.4 + a * 0.6)); st.m.compose(st.p, st.id, st.s);
       refs.current.forEach((r) => r!.setMatrixAt(i, st.m));
     }
-    refs.current.forEach((r) => { r!.instanceMatrix.needsUpdate = true; });
+    refs.current.forEach((r) => { r!.count = count; r!.instanceMatrix.needsUpdate = true; });
+    // ask for another picture only while something is still moving
+    let moving = st.drag || Math.abs(st.vy) > 0.0004 || Math.abs(st.l - D.l) + Math.abs(st.w - D.w) + Math.abs(st.h - D.h) > 0.2 || Math.abs(k / st.k - 1) > 0.004 || Math.abs(-Math.min(1.25, (ny * H) / 2 + 0.06) - G.position.y) > 0.004;
+    for (let i = 0; i < MAX && !moving; i++) moving = Math.abs(st.drop[i] - (i < q ? 1 : 0)) > 0.004;
+    if (moving) invalidate();
 
     // measuring lines on the front carton: length, width, height
     const o = 0.11, x0 = -X, x1 = -X + L, z1 = Z, tick = 0.05, y = 0.006, a = geo.line.attributes.position as THREE.BufferAttribute, zf = z1 + o, xr = X + o, z0 = Z - W;
@@ -154,13 +161,10 @@ function Stack({ dims, route, labels }: { dims: Dims; route: RouteKey; labels: R
 }
 
 export default function BoxLab({ dims, route, labels }: { dims: Dims; route: RouteKey; labels: React.RefObject<HTMLElement | null>[] }) {
-  const host = useRef<HTMLDivElement>(null);
-  const [on, setOn] = useState(true);
-  useEffect(() => { const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: '80px' }); io.observe(host.current!); return () => io.disconnect(); }, []);
   return (
-    <div ref={host} className="absolute inset-0">
-      <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop={on ? 'always' : 'never'} dpr={[1, 2]} gl={{ alpha: true, antialias: true, toneMappingExposure: 0.96 }} camera={{ fov: 30, position: [0, 2.15, 6.6] }} onCreated={({ camera }) => camera.lookAt(0, 0.02, 0)}>
-        <directionalLight color="#fff0dc" intensity={2.15} position={[4.2, 6.2, 3.4]} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-3.4} shadow-camera-right={3.4} shadow-camera-top={3.4} shadow-camera-bottom={-3.4} shadow-radius={9} shadow-blurSamples={18} shadow-bias={-0.0004} shadow-normalBias={0.012} />
+    <div className="absolute inset-0">
+      <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop="demand" dpr={[1, phone ? 1.5 : 2]} gl={{ alpha: true, antialias: true, toneMappingExposure: 0.96 }} camera={{ fov: 30, position: [0, 2.15, 6.6] }} onCreated={({ camera }) => camera.lookAt(0, 0.02, 0)}>
+        <directionalLight color="#fff0dc" intensity={2.15} position={[4.2, 6.2, 3.4]} castShadow shadow-mapSize={phone ? [512, 512] : [1536, 1536]} shadow-camera-left={-3.4} shadow-camera-right={3.4} shadow-camera-top={3.4} shadow-camera-bottom={-3.4} shadow-radius={9} shadow-blurSamples={18} shadow-bias={-0.0004} shadow-normalBias={0.012} />
         <directionalLight color="#bcd6ff" intensity={0.4} position={[-4, 2.2, 5]} />
         <directionalLight color="#35c9c0" intensity={1.1} position={[-5, 2.6, -4]} />
         <Suspense fallback={null}><Stack dims={dims} route={route} labels={labels} /></Suspense>

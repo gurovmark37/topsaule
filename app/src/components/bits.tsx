@@ -1,5 +1,5 @@
 import { useEffect, useRef, type AnchorHTMLAttributes, type ReactNode } from 'react';
-import { gsap, reduced } from '../lib/motion';
+import { reduced } from '../lib/scroll';
 import { LOGO } from '../logo';
 
 const paths: Record<string, ReactNode> = {
@@ -29,11 +29,11 @@ export function Magnetic({ children, className = '', ...a }: AnchorHTMLAttribute
   useEffect(() => {
     const el = ref.current;
     if (!el || reduced() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' }), y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
-    const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.22); y((e.clientY - r.top - r.height / 2) * 0.3); };
-    const leave = () => { x(0); y(0); };
+    let r: DOMRect | null = null;
+    const move = (e: PointerEvent) => { r ??= el.getBoundingClientRect(); el.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * 0.16).toFixed(1)}px, ${((e.clientY - r.top - r.height / 2) * 0.22).toFixed(1)}px)`; };
+    const leave = () => { r = null; el.style.transform = ''; };
     el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave);
-    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); gsap.set(el, { x: 0, y: 0 }); };
+    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); leave(); };
   }, []);
   return <a ref={ref} className={`btn ${className}`} {...a}>{children}</a>;
 }
@@ -45,15 +45,16 @@ export function Reveal({ text, as: Tag = 'h2', className = '' }: { text: string 
   const lines = Array.isArray(text) ? (text as string[]) : [text as string];
   const key = lines.join('|');
   useEffect(() => {
-    if (!ref.current || reduced()) return;
-    const c = gsap.context(() => { gsap.from('.w', { yPercent: 115, duration: 0.9, ease: 'power4.out', stagger: 0.05, scrollTrigger: { trigger: ref.current, start: 'top 84%', once: true } }); }, ref);
-    return () => c.revert();
+    const el = ref.current; if (!el || reduced() || el.getBoundingClientRect().top < innerHeight) return;
+    el.classList.add('wait');
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.remove('wait'); io.disconnect(); } }, { rootMargin: '0px 0px -12% 0px' }); io.observe(el);
+    return () => { io.disconnect(); el.classList.remove('wait'); };
   }, [key]);
   return (
-    <Tag ref={ref as never} className={className}>
+    <Tag ref={ref as never} className={`words ${className}`}>
       {lines.map((line, i) => (
         <span key={i} className={lines.length > 1 ? 'block' : undefined}>
-          {line.split(' ').map((w, j, all) => (<span key={j}><span className="mask"><span className="w">{w}</span></span>{j < all.length - 1 || i < lines.length - 1 ? ' ' : ''}</span>))}
+          {line.split(' ').map((w, j, all) => (<span key={j}><span className="mask"><span className="w" style={{ transitionDelay: `${(i * 3 + j) * 45}ms` }}>{w}</span></span>{j < all.length - 1 || i < lines.length - 1 ? ' ' : ''}</span>))}
         </span>
       ))}
     </Tag>

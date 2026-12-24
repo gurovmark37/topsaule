@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { type RouteKey, waLink } from '../config';
 import { useLang } from '../lang';
 import { type Cargo, fmt, message, num, quote } from '../lib/calc';
-import { gsap, reduced } from '../lib/motion';
+import { reduced } from '../lib/scroll';
 import { FlatBox, Guard, hasWebGL } from '../lib/webgl';
 import { Icon, Magnetic, Reveal, ext } from './bits';
 
@@ -11,10 +11,12 @@ const BoxLab = lazy(() => import('../three/BoxLab'));
 function Price({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null), from = useRef(value);
   useEffect(() => {
-    const el = ref.current!, o = { v: from.current };
-    if (reduced()) { el.textContent = `$${fmt(value)}`; from.current = value; return; }
-    const tw = gsap.to(o, { v: value, duration: 0.5, ease: 'power3.out', onUpdate: () => { from.current = o.v; el.textContent = `$${fmt(o.v, 0)}`; }, onComplete: () => { from.current = value; el.textContent = `$${fmt(value)}`; } });
-    return () => { tw.kill(); };
+    const el = ref.current!, a = from.current, t0 = performance.now(); let raf = 0; if (a === value) return;
+    const step = (now: number) => {
+      const p = reduced() ? 1 : Math.min(1, (now - t0) / 350), v = a + (value - a) * (1 - (1 - p) ** 3); from.current = p < 1 ? v : value;
+      el.textContent = `$${p < 1 ? fmt(v, 0) : fmt(value)}`; if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
   }, [value]);
   return <span ref={ref}>${fmt(value)}</span>;
 }
@@ -34,7 +36,7 @@ export function Calculator({ route, setRoute }: { route: RouteKey; setRoute: (r:
 
   const field = (key: 'weight' | 'l' | 'w' | 'h', name: string, unit: string, max: number) => (
     <div className="row">
-      <label htmlFor={`c-${key}`} className="block text-[1.05rem] text-mist">{name}</label>
+      <label htmlFor={`c-${key}`} className="block text-[1rem] text-mist">{name}</label>
       <div className="flex items-baseline gap-2">
         <input id={`c-${key}`} className="field" type="number" inputMode="decimal" min="0" step="any" placeholder="0" value={cargo[key]} onChange={(e) => put({ [key]: e.target.value })} />
         <span className="text-[1.05rem] text-haze">{unit}</span>
@@ -64,12 +66,12 @@ export function Calculator({ route, setRoute }: { route: RouteKey; setRoute: (r:
                 {near && (hasWebGL() ? <Guard fallback={flat}><Suspense fallback={null}><BoxLab dims={{ l: r.l, w: r.w, h: r.h, q: r.q }} route={route} labels={labels} /></Suspense></Guard> : flat)}
                 {([[la, r.l], [lb, r.w], [lh, r.h]] as const).map(([ref, v], i) => <span key={i} ref={ref} className="pointer-events-none absolute left-0 top-0 whitespace-nowrap text-[1rem] font-medium tabular-nums [text-shadow:0_0_6px_#081321,0_0_3px_#081321]">{near && v && hasWebGL() ? fmt(v) : ''}</span>)}
               </div>
-              <p aria-hidden="true" className="display pointer-events-none absolute bottom-3 right-5 text-[2rem] tabular-nums lg:hidden"><Price value={r.cost} /></p>
+              <p aria-hidden="true" className="display pointer-events-none absolute bottom-3 right-5 text-[1.6rem] tabular-nums lg:hidden"><Price value={r.cost} /></p>
           </div>
 
           <form onSubmit={(e) => e.preventDefault()} className="lg:row-span-2 lg:row-start-1">
             <fieldset>
-              <legend className="text-[1.05rem] text-mist">{c.route}</legend>
+              <legend className="text-[1rem] text-mist">{c.route}</legend>
               <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-ink p-1 shadow-[inset_0_0_0_1px_rgb(238_242_246/.14)]">
                 {(['ala', 'mow'] as const).map((k) => (
                   <label key={k} className="relative cursor-pointer">
@@ -84,7 +86,7 @@ export function Calculator({ route, setRoute }: { route: RouteKey; setRoute: (r:
             <div className="mt-5 grid grid-cols-2 gap-x-8">
               {field('l', c.l, c.cm, 200)}{field('w', c.w, c.cm, 200)}{field('h', c.h, c.cm, 200)}{field('weight', c.weight, c.kg, 200)}
               <div className="row">
-                <label htmlFor="c-qty" className="block text-[1.05rem] text-mist">{c.qty}</label>
+                <label htmlFor="c-qty" className="block text-[1rem] text-mist">{c.qty}</label>
                 <div className="flex items-center gap-1">
                   <button type="button" aria-label={c.less} onClick={() => put({ qty: Math.max(1, cargo.qty - 1) })} className="-ml-3 grid size-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-fog/10"><Icon name="minus" /></button>
                   <input id="c-qty" className="field text-center" type="number" inputMode="numeric" min="1" step="1" value={cargo.qty || ''} onChange={(e) => put({ qty: Math.min(9999, Math.round(num(e.target.value))) })} onBlur={() => { if (!cargo.qty) setCargo((s) => ({ ...s, qty: 1 })); }} />
@@ -92,7 +94,7 @@ export function Calculator({ route, setRoute }: { route: RouteKey; setRoute: (r:
                 </div>
               </div>
               <div className="row">
-                <label htmlFor="c-desc" className="block text-[1.05rem] text-mist">{c.desc}</label>
+                <label htmlFor="c-desc" className="block text-[1rem] text-mist">{c.desc}</label>
                 <input id="c-desc" className="field !text-[1.15rem] !leading-[2.75rem] !tracking-normal" type="text" maxLength={120} placeholder={c.descPh} value={cargo.desc} onChange={(e) => setCargo((s) => ({ ...s, desc: e.target.value }))} />
               </div>
             </div>
@@ -102,8 +104,8 @@ export function Calculator({ route, setRoute }: { route: RouteKey; setRoute: (r:
           <div className="lg:col-start-2">
             <div className="grid items-end gap-x-12 gap-y-7 sm:grid-cols-[auto_1fr]">
               <p aria-live="polite" aria-atomic="true">
-                <span className="block text-[1.05rem] text-mist">{c.price}</span>
-                <span className="display mt-1 block whitespace-nowrap text-[clamp(4.2rem,8.6vw,7.8rem)] !leading-[.95] tabular-nums"><Price value={r.cost} /></span>
+                <span className="block text-[1rem] text-mist">{c.price}</span>
+                <span className="display mt-1 block whitespace-nowrap text-[clamp(3.4rem,6.6vw,6rem)] !leading-[1] !tracking-[-.035em] tabular-nums"><Price value={r.cost} /></span>
               </p>
               <div className="grid gap-3.5 pb-2">{bar(c.actual, r.actual, r.charge > 0 && !r.byVolume)}{bar(c.volumetric, r.volumetric, r.byVolume)}</div>
             </div>

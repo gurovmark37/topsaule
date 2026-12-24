@@ -1,28 +1,24 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { CONFIG, directLink, telLink, waLink } from '../config';
+import { DAWN } from '../films';
 import { useLang } from '../lang';
-import { flight, ownCanvas } from '../lib/flight';
-import { ScrollTrigger } from '../lib/motion';
+import { Film } from './Film';
 import { Icon, Magnetic, Reveal, ext } from './bits';
 
 export function Finale() {
   const { t } = useLang();
   const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const st = ScrollTrigger.create({ trigger: ref.current, start: 'top bottom', end: 'bottom bottom', onUpdate: (x) => { flight.finale = x.progress; } });
-    const seen = ownCanvas(ref.current!, 'finale');
-    return () => { st.kill(); seen(); };
-  }, []);
   return (
-    <section ref={ref} id="contacts" className="relative flex min-h-[145svh] flex-col justify-end">
+    <section ref={ref} id="contacts" className="relative flex min-h-[150svh] flex-col justify-end bg-ink">
+      <div className="absolute inset-0"><div className="sticky top-0 h-[100svh] overflow-clip"><Film strip={DAWN} mode="enter" section={ref} focus={0.62} className="absolute inset-0" /></div></div>
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[34svh] bg-linear-to-b from-deep to-transparent" />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[78svh] bg-linear-to-t from-ink from-15% via-ink/65 via-60% to-transparent max-sm:h-[80svh]" />
       <div className="wrap relative pb-10 pt-[50svh] max-sm:pb-6">
-        <Reveal text={t.finale.title} className="display text-[clamp(3.1rem,8.6vw,8.6rem)] !leading-[.96]" />
+        <Reveal text={t.finale.title} className="display text-[clamp(2.7rem,6.4vw,6.6rem)] !leading-[1]" />
         <div className="mt-10 grid items-end gap-x-16 gap-y-9 max-sm:mt-5 max-sm:gap-y-6 lg:grid-cols-[auto_1fr]">
           <div>
-            <p className="max-w-[27rem] text-[1.2rem] leading-[1.45]">{t.finale.text}</p>
-            <a href={telLink} className="display mt-5 inline-block whitespace-nowrap max-sm:mt-4 text-[clamp(2.2rem,4.4vw,4rem)] transition-colors hover:text-teal">{CONFIG.phoneShown}</a>
+            <p className="max-w-[27rem] text-[1.125rem] leading-[1.5] text-fog/85">{t.finale.text}</p>
+            <a href={telLink} className="display mt-5 inline-block whitespace-nowrap max-sm:mt-4 text-[clamp(1.9rem,3.3vw,3rem)] tabular-nums transition-colors hover:text-teal">{CONFIG.phoneShown}</a>
           </div>
           <div className="flex flex-wrap gap-3 max-sm:grid max-sm:grid-cols-2 lg:justify-end">
             <Magnetic href={waLink(t.msg.hello)} {...ext} className="btn-main max-sm:col-span-2"><Icon name="wa" />{t.finale.wa}</Magnetic>

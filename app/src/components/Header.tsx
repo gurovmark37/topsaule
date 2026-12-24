@@ -1,8 +1,7 @@
-import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { waLink } from '../config';
 import { useLang } from '../lang';
-import { pauseScroll } from '../lib/motion';
+import { onScroll } from '../lib/scroll';
 import { Icon, Logo, ext } from './bits';
 
 function LangSwitch() {
@@ -26,20 +25,16 @@ export function Header() {
   const links = [['#terms', t.nav.routes], ['#process', t.nav.process], ['#calc', t.nav.calc], ['#faq', t.nav.faq], ['#contacts', t.nav.contacts]] as const;
 
   useEffect(() => {
-    const on = () => {
-      const s = document.getElementById('story'), f = document.getElementById('contacts');
-      setSolid(!!s && window.scrollY > s.offsetHeight - 80 && !!f && window.scrollY < f.offsetTop - 80);
-    };
-    on(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on);
-    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); };
+    const s = document.getElementById('story')!, f = document.getElementById('contacts')!;
+    return onScroll(() => setSolid(scrollY > s.offsetHeight - 80 && scrollY < f.offsetTop - 80));
   }, []);
   useEffect(() => {
     if (!open) return;
-    pauseScroll(true);
+    document.documentElement.style.overflow = 'hidden';
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); burger.current?.focus(); } };
     const wide = window.matchMedia('(min-width: 1024px)'), close = () => setOpen(false);
     addEventListener('keydown', key); wide.addEventListener('change', close);
-    return () => { pauseScroll(false); removeEventListener('keydown', key); wide.removeEventListener('change', close); };
+    return () => { document.documentElement.style.overflow = ''; removeEventListener('keydown', key); wide.removeEventListener('change', close); };
   }, [open]);
 
   return (
@@ -52,11 +47,11 @@ export function Header() {
             <Logo className="h-[3.1rem] w-auto max-[359px]:h-[2.6rem]" />
           </a>
           <nav aria-label={t.nav.menu} className="ml-auto hidden gap-1 lg:flex">
-            {links.map(([href, name]) => <a key={href} href={href} className="rounded-lg px-3 py-2.5 text-[1.02rem] text-fog/80 transition-colors hover:text-fog">{name}</a>)}
+            {links.map(([href, name]) => <a key={href} href={href} className="rounded-lg px-3 py-2.5 text-[.95rem] text-fog/80 transition-colors hover:text-fog">{name}</a>)}
           </nav>
           <div className="ml-auto flex items-center gap-1.5 lg:ml-3">
             <LangSwitch />
-            <a href={waLink(t.msg.hello)} {...ext} className="hidden h-11 items-center gap-2 rounded-[.6rem] bg-brand px-4 text-[1rem] font-medium transition-colors hover:bg-[#0f9792] sm:flex"><Icon name="wa" />WhatsApp</a>
+            <a href={waLink(t.msg.hello)} {...ext} className="hidden h-11 items-center gap-2 rounded-[.6rem] bg-brand px-4 text-[.95rem] font-medium transition-colors hover:bg-[#0f9792] sm:flex"><Icon name="wa" />WhatsApp</a>
             <button ref={burger} type="button" aria-expanded={open} aria-controls="menu" aria-label={open ? t.nav.close : t.nav.menu} onClick={() => setOpen(!open)} className="relative -mr-2 size-12 lg:hidden">
               <span className={`absolute left-3 right-3 top-1/2 h-[1.5px] bg-fog transition-transform duration-300 ${open ? 'rotate-45' : '-translate-y-[4px]'}`} />
               <span className={`absolute left-3 right-3 top-1/2 h-[1.5px] bg-fog transition-transform duration-300 ${open ? '-rotate-45' : 'translate-y-[4px]'}`} />
@@ -64,16 +59,12 @@ export function Header() {
           </div>
         </div>
       </header>
-      <AnimatePresence>
-        {open && (
-          <motion.nav id="menu" aria-label={t.nav.menu} className="fixed inset-0 z-40 flex flex-col justify-end overflow-y-auto bg-ink px-5 pb-10 pt-24" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-            {links.map(([href, name], i) => (
-              <motion.a key={href} href={href} onClick={() => setOpen(false)} className="display border-b border-fog/12 py-4 text-[clamp(1.9rem,9.4vw,2.8rem)]" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.05, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>{name}</motion.a>
-            ))}
-            <a href={waLink(t.msg.hello)} {...ext} className="btn btn-main mt-8"><Icon name="wa" />{t.finale.wa}</a>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+      {open && (
+        <nav id="menu" aria-label={t.nav.menu} className="menu fixed inset-0 z-40 flex flex-col justify-end overflow-y-auto bg-ink px-5 pb-10 pt-24">
+          {links.map(([href, name], i) => <a key={href} href={href} onClick={() => setOpen(false)} className="display border-b border-fog/12 py-4 text-[clamp(1.7rem,8vw,2.4rem)]" style={{ animationDelay: `${i * 40}ms` }}>{name}</a>)}
+          <a href={waLink(t.msg.hello)} {...ext} className="btn btn-main mt-8"><Icon name="wa" />{t.finale.wa}</a>
+        </nav>
+      )}
     </>
   );
 }
